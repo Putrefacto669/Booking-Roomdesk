@@ -3,6 +3,7 @@
      <div data-roomdesk-booking></div>
      <script src="https://putrefacto669.github.io/Booking-Roomdesk/widget.js" defer></script>
    Opciones en el div:
+     data-hotel="posada-ejemplo"   qué hotel abre (hotel-ejemplo, posada-ejemplo, casa-lago-ejemplo, lodge-selva-ejemplo)
      data-target="_blank"   abre el motor en otra pestaña
      data-compact           versión en una sola fila más baja
    Va dentro de un Shadow DOM, así los estilos del hotel no lo desarman. */
@@ -65,7 +66,8 @@
       if (fin.value < iso(0)) { err.textContent = 'La llegada no puede ser antes de hoy.'; return; }
       if (fout.value <= fin.value) { err.textContent = 'La salida tiene que ser después de la llegada.'; return; }
       err.textContent = '';
-      const url = `${BASE}?in=${fin.value}&out=${fout.value}&ad=${form.elements.ad.value}&ni=0`;
+      const hotel = /^[a-z0-9-]{3,40}$/.test(host.dataset.hotel || '') ? `hotel=${host.dataset.hotel}&` : '';
+      const url = `${BASE}?${hotel}in=${fin.value}&out=${fout.value}&ad=${form.elements.ad.value}&ni=0`;
       if (host.dataset.target === '_blank') window.open(url, '_blank', 'noopener');
       else window.location.href = url;
     });

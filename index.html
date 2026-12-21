@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="Reservá directo en Hotel Ejemplo con RoomDesk: elegí tus fechas, mirá las habitaciones libres y confirmá en minutos.">
+  <meta name="description" content="Reservá directo en hoteles de ejemplo con RoomDesk: elegí tus fechas, mirá las habitaciones libres y confirmá en minutos.">
   <title>Reservar · Hotel Ejemplo · RoomDesk</title>
   <script>try { if (localStorage.getItem('roomdesk_theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) { }</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,10 +11,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Gluten:wght@800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="img/favicon.png">
   <link rel="stylesheet" href="comun.css?v=1">
-  <link rel="stylesheet" href="engine.css?v=2">
-  <script defer src="datos.js?v=1"></script>
+  <link rel="stylesheet" href="engine.css?v=3">
+  <script defer src="hoteles.js?v=1"></script>
+  <script defer src="datos.js?v=2"></script>
   <script defer src="comun.js?v=1"></script>
-  <script defer src="engine.js?v=2"></script>
+  <script defer src="engine.js?v=3"></script>
 </head>
 <body>
   <a class="skip" href="#contenido">Saltar al contenido</a>
@@ -31,13 +32,20 @@
   </header>
 
   <main id="contenido">
+    <!-- Selector de hotel de ejemplo -->
+    <section class="hotels wrap" aria-labelledby="t-hoteles">
+      <h2 id="t-hoteles" class="hotels-title">Elegí un hotel de ejemplo</h2>
+      <div class="hotel-pick" id="hotel-pick" role="group" aria-labelledby="t-hoteles"></div>
+    </section>
+
     <!-- Buscador de fechas -->
     <section class="search-hero wrap" aria-labelledby="t-buscar">
       <div class="sh-text">
-        <p class="kicker">Lanquín, Alta Verapaz · a 10 km de Semuc Champey</p>
+        <p class="kicker" id="hotel-kicker">Lanquín, Alta Verapaz · a 10 km de Semuc Champey</p>
         <h1 id="t-buscar">Reservá directo, <span>sin comisiones</span></h1>
         <p class="lead">Elegí tus fechas, mirá qué habitaciones quedan libres y confirmá en un par de minutos.</p>
       </div>
+      <div class="sh-photos" id="hotel-photos" aria-hidden="true"></div>
       <form class="finder-box" id="search-form" novalidate>
         <label class="fb-field"><span>Llegada</span><input type="date" id="f-in" required></label>
         <label class="fb-field"><span>Salida</span><input type="date" id="f-out" required></label>
@@ -158,7 +166,8 @@
 
   <footer class="foot wrap">
     <span class="foot-brand"><img src="img/roomdesk-emblema.webp" alt="" width="200" height="225" loading="lazy"><span>Motor de reservas de <span class="foot-logo">RoomDesk</span></span></span>
-    <span>Demo con datos de ejemplo · <a href="widget.html">Widget para tu página</a></span>
+    <span>Hoteles ficticios con datos de ejemplo · <a href="widget.html">Widget para tu página</a></span>
+    <details class="credits"><summary>Créditos de las fotos</summary><ul id="credits"></ul></details>
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>

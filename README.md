@@ -1,26 +1,30 @@
 # Booking RoomDesk
 
-Motor de reservas de RoomDesk para **Hotel Ejemplo** (demo): el huésped elige fechas, ve las habitaciones libres, deja sus datos, paga (simulado) y recibe un código para consultar o cancelar su reserva.
+Motor de reservas de RoomDesk para **cuatro hoteles de ejemplo** (ficticios, en Lanquín, Antigua, Atitlán y Petén): el huésped elige el hotel y las fechas, ve las habitaciones libres, deja sus datos, paga (simulado) y recibe un código para consultar o cancelar su reserva.
 
 - **Motor de reservas:** `index.html` (https://putrefacto669.github.io/Booking-Roomdesk/)
 - **Widget para la página de un hotel:** `widget.html` y `widget.js`
 
 ## Cómo funciona
 
-- Las habitaciones y la ocupación son las mismas de la [demo de RoomDesk](https://putrefacto669.github.io/RoomDesk-Demo/) (`datos.js`).
+- Los hoteles, sus habitaciones, fotos y reservas están en `hoteles.js`. La [demo de RoomDesk](https://putrefacto669.github.io/RoomDesk-Demo/) lee **ese mismo archivo**: el selector de hotel del panel muestra las mismas habitaciones y la misma ocupación que ve el huésped.
 - Las reservas se guardan en el navegador (`localStorage`, clave `roomdesk_reservas_web`). Como la demo vive en el mismo sitio (`putrefacto669.github.io`), el panel las muestra en el calendario como **Directo Web**: si se confirman o cancelan en el panel, el huésped lo ve en **Mi reserva**, y si el huésped cancela, el panel avisa.
 - **Pagar ahora** confirma la reserva al instante; **Pagar al llegar** la deja pendiente hasta que el hotel la confirme.
 - El pago es una simulación: no se cobra nada y no se piden datos de tarjeta.
 - Cancelación gratis hasta 48 horas antes de la llegada.
 
+## Fotos
+
+Las fotos son de [Wikimedia Commons](https://commons.wikimedia.org/) y se cargan desde ahí. Son fotos de referencia: los hoteles no existen. Cada foto tiene su autor y licencia en `hoteles.js` y en **Créditos de las fotos**, al pie del motor.
+
 ## Widget
 
 ```html
-<div data-roomdesk-booking></div>
+<div data-roomdesk-booking data-hotel="hotel-ejemplo"></div>
 <script src="https://putrefacto669.github.io/Booking-Roomdesk/widget.js" defer></script>
 ```
 
-Opciones: `data-target="_blank"` (abre el motor en otra pestaña) y `data-compact` (versión más baja, sin título).
+Opciones: `data-hotel` (`hotel-ejemplo`, `posada-ejemplo`, `casa-lago-ejemplo` o `lodge-selva-ejemplo`), `data-target="_blank"` (abre el motor en otra pestaña) y `data-compact` (versión más baja, sin título).
 
 ## Límite de la demo
 

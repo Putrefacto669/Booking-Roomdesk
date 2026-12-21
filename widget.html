@@ -63,7 +63,7 @@
       <div class="s-hero">
         <div class="s-nav" aria-hidden="true"><b>Hotel Ejemplo</b><span>Habitaciones · Tours · Contacto</span></div>
         <h2>Despertá junto al río Cahabón</h2>
-        <div data-roomdesk-booking></div>
+        <div data-roomdesk-booking data-hotel="hotel-ejemplo"></div>
       </div>
       <p class="s-body">Así se ve el widget dentro de una página cualquiera. Probalo: elegí fechas y tocá "Ver disponibilidad".</p>
     </section>
@@ -76,12 +76,12 @@
           <li>Pegalo en tu página donde querés que aparezca el buscador, <b>por ejemplo en la portada</b>.</li>
           <li>Listo: los colores y la letra ya vienen puestos y no se mezclan con los de tu página.</li>
         </ol>
-        <p class="opts">Opciones: agregá <code>data-target="_blank"</code> para abrir el motor en otra pestaña, o <code>data-compact</code> para una versión más baja sin título.</p>
+        <p class="opts">Con <code>data-hotel</code> elegís qué hotel abre: <code>hotel-ejemplo</code>, <code>posada-ejemplo</code>, <code>casa-lago-ejemplo</code> o <code>lodge-selva-ejemplo</code>. También podés agregar <code>data-target="_blank"</code> para abrir el motor en otra pestaña, o <code>data-compact</code> para una versión más baja sin título.</p>
       </div>
       <div class="code">
         <button class="copy" type="button" id="copy">Copiar</button>
         <pre id="snippet"><span class="c">&lt;!-- Buscador de reservas de RoomDesk --&gt;</span>
-&lt;div data-roomdesk-booking&gt;&lt;/div&gt;
+&lt;div data-roomdesk-booking data-hotel="hotel-ejemplo"&gt;&lt;/div&gt;
 &lt;script src="https://putrefacto669.github.io/Booking-Roomdesk/widget.js" defer&gt;&lt;/script&gt;</pre>
       </div>
     </section>
@@ -92,7 +92,7 @@
     <a href="./">Ir a reservar</a>
   </footer>
 
-  <script src="widget.js?v=1" defer></script>
+  <script src="widget.js?v=2" defer></script>
   <script>
     document.getElementById('copy').addEventListener('click', async e => {
       try { await navigator.clipboard.writeText(document.getElementById('snippet').textContent); e.target.textContent = 'Copiado'; }

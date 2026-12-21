@@ -22,6 +22,35 @@ document.addEventListener('DOMContentLoaded', () => {
   $('g-country').innerHTML = COUNTRIES.map(([c, n, d]) => `<option value="${c}">${n} (${d})</option>`).join('');
 
   const state = { checkin: '', checkout: '', ad: 2, ni: 0, type: null, guest: null, last: null };
+
+  // ---------- Hotel de ejemplo ----------
+  const img = (key, w, cls = '', alt = '') => { const p = RD.photo(key, w); return p ? `<img class="${cls}" src="${esc(p.src)}" alt="${esc(alt)}" loading="lazy" decoding="async">` : ''; };
+  function paintHotel() {
+    const h = RD.HOTEL;
+    document.querySelectorAll('.hotel-name').forEach(n => { n.textContent = h.name; });
+    $('hotel-kicker').textContent = `${h.place} · ${h.tagline.charAt(0).toLowerCase()}${h.tagline.slice(1)}`;
+    document.title = `Reservar · ${h.name} · RoomDesk`;
+    $('hotel-photos').innerHTML = h.gallery.map((k, i) => img(k, i ? 500 : 960, i ? 'ph-s' : 'ph-big')).join('');
+    $('hotel-pick').innerHTML = RD.HOTELS.map(x => `
+      <button type="button" class="hp" data-hotel="${x.id}" aria-pressed="${x.id === h.id}">
+        ${img(x.hero, 330, 'hp-img')}<span class="hp-t"><b>${esc(x.name)}</b><small>${esc(x.short)}</small></span>
+      </button>`).join('');
+    // Créditos: cada foto con su autor y licencia, como piden las licencias de Commons.
+    const used = new Set(RD.HOTELS.flatMap(x => [x.hero, ...x.gallery, ...Object.values(x.types).map(t => t.photo)]));
+    $('credits').innerHTML = [...used].map(k => RD.photo(k)).filter(Boolean)
+      .map(p => `<li><a href="${esc(p.page)}" target="_blank" rel="noopener">${esc(p.title)}</a> · ${esc(p.author)} · ${esc(p.license)}</li>`).join('');
+  }
+  $('hotel-pick').addEventListener('click', e => {
+    const b = e.target.closest('[data-hotel]');
+    if (!b || b.dataset.hotel === RD.HOTEL.id) return;
+    RD.useHotel(b.dataset.hotel);
+    state.type = null;
+    paintHotel();
+    history.replaceState(null, '', `?hotel=${RD.HOTEL.id}&in=${fIn.value}&out=${fOut.value}&ad=${state.ad}&ni=${state.ni}`);
+    go('rooms', false);
+    renderRooms();
+    toast(`Ahora ves ${RD.HOTEL.name}.`);
+  });
   const STATUS = { pending: ['Pendiente de confirmar', 'st-pending'], confirmed: ['Confirmada', 'st-ok'], cancelled: ['Cancelada', 'st-off'] };
 
   // ---------- Avisos ----------
@@ -84,7 +113,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('search-error').textContent = err;
     if (err) return;
     state.checkin = fIn.value; state.checkout = fOut.value; state.type = null;
-    history.replaceState(null, '', `?in=${state.checkin}&out=${state.checkout}&ad=${state.ad}&ni=${state.ni}`);
+    history.replaceState(null, '', `?hotel=${RD.HOTEL.id}&in=${state.checkin}&out=${state.checkout}&ad=${state.ad}&ni=${state.ni}`);
     go('rooms');
     renderRooms();
   });
@@ -93,6 +122,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const bedIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6M3 15h18M3 18v2M21 18v2M7 10V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v3"/></svg>';
   const personIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c.6-3.6 3.4-5.6 7-5.6s6.4 2 7 5.6"/></svg>';
   function art(r) {
+    const p = r.photo && RD.photo(r.photo, 500);
+    if (p) return `<div class="r-art r-photo">${img(r.photo, 500, '', `Foto de referencia: ${r.name}`)}<span class="r-cap">${r.perBed ? 'Por cama' : `Hasta ${r.cap} ${r.cap === 1 ? 'persona' : 'personas'}`}</span></div>`;
     // Ilustración simple: ventana con el paisaje y tantas camas como personas caben.
     const n = r.perBed ? 3 : Math.min(r.cap, 5);
     return `<div class="r-art t-${r.type === 'Cuádruple' ? 'cuad' : r.type === 'Quíntuple' ? 'quin' : r.type.toLowerCase()}" aria-hidden="true">
@@ -195,7 +226,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!room) { toast('Esa habitación se acaba de ocupar. Elegí otra, por favor.'); state.type = null; renderRooms(); go('rooms'); return; }
       const people = state.ad + state.ni;
       const b = {
-        code: RD.newCode(), roomId: room.id, roomNumber: room.number, type: r.type, typeName: r.name,
+        code: RD.newCode(), hotel: RD.HOTEL.id, hotelName: RD.HOTEL.name, roomId: room.id, roomNumber: room.number, type: r.type, typeName: r.name,
         checkin: state.checkin, checkout: state.checkout, adults: state.ad, children: state.ni, beds: r.perBed ? people : 1,
         price: r.price, total: r.total, guest: { ...state.guest, dial: dialOf(state.guest.country) },
         payment: mode, paid: mode === 'card', status: mode === 'card' ? 'confirmed' : 'pending',
@@ -214,6 +245,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const n = RD.daysBetween(b.checkin, b.checkout);
     return `
       <div class="t-head"><span class="logo-word">RoomDesk</span><span class="badge ${cls}">${label}</span></div>
+      <p class="t-hotel">${esc(b.hotelName || 'Hotel Ejemplo')}</p>
       <dl class="t-grid">
         <div><dt>Huésped</dt><dd>${esc(b.guest.name)}</dd></div>
         <div><dt>Habitación</dt><dd>${esc(b.typeName)} · ${esc(b.roomNumber)}</dd></div>
@@ -247,7 +279,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//RoomDesk//Booking//ES', 'BEGIN:VEVENT',
       `UID:${b.code}@roomdesk`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').slice(0, 15)}Z`,
       `DTSTART;VALUE=DATE:${d(b.checkin)}`, `DTEND;VALUE=DATE:${d(b.checkout)}`,
-      `SUMMARY:${RD.HOTEL.name} · ${b.typeName}`, `LOCATION:${RD.HOTEL.place}`,
+      `SUMMARY:${b.hotelName || RD.HOTEL.name} · ${b.typeName}`, `LOCATION:${RD.HOTEL.place}`,
       `DESCRIPTION:Código ${b.code}. Entrada desde las ${RD.HOTEL.checkin}\\, salida hasta las ${RD.HOTEL.checkout}.`,
       'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
     const a = document.createElement('a');
@@ -266,6 +298,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const b = RD.find(code);
     if (!b || b.guest.email !== mail) { $('lookup-error').textContent = 'No encontramos una reserva con ese código y ese correo en este navegador.'; $('lookup-result').innerHTML = ''; return; }
     current = b.code;
+    if ((b.hotel || 'hotel-ejemplo') !== RD.HOTEL.id) { RD.useHotel(b.hotel || 'hotel-ejemplo'); paintHotel(); renderRooms(); }
     showMine(b);
   }
   function showMine(b) {
@@ -294,6 +327,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // ---------- Inicio ----------
+  paintHotel();
   if (location.hash === '#mi-reserva' || params.get('codigo')) {
     if (params.get('codigo')) $('l-code').value = params.get('codigo');
     go('lookup', false);

@@ -18,45 +18,22 @@
   const RATE = 7.75; // quetzales por dólar, como el voucher de la demo
   const usd = n => `US$${(n / RATE).toLocaleString('es-GT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-  const HOTEL = { name: 'Hotel Ejemplo', place: 'Lanquín, Alta Verapaz', checkin: '14:00', checkout: '11:00', freeCancelHours: 48 };
-
-  // Mismas habitaciones que la demo (mismos id y números).
-  const ROOMS = [
-    { id: 'r1', number: '101', type: 'Doble', price: 250, status: 'Disponible' },
-    { id: 'r2', number: '102', type: 'Doble', price: 250, status: 'Disponible' },
-    { id: 'r3', number: '103', type: 'Doble', price: 250, status: 'Disponible' },
-    { id: 'r4', number: '201', type: 'Triple', price: 340, status: 'Disponible' },
-    { id: 'r5', number: '202', type: 'Triple', price: 340, status: 'Mantenimiento' },
-    { id: 'r6', number: '301', type: 'Cuádruple', price: 420, status: 'Disponible' },
-    { id: 'r7', number: '302', type: 'Cuádruple', price: 420, status: 'Disponible' },
-    { id: 'r8', number: 'S1', type: 'Suite', price: 580, status: 'Disponible' },
-    { id: 'r9', number: 'Q1', type: 'Quíntuple', price: 500, status: 'Disponible' },
-    { id: 'r10', number: 'D1', type: 'Dorm', price: 95, status: 'Disponible' },
-    { id: 'r11', number: 'D2', type: 'Dorm', price: 95, status: 'Disponible' },
-    { id: 'r12', number: 'SM1', type: 'Semi', price: 160, status: 'Disponible' },
-  ];
-
-  // Cómo se vende cada tipo. Los dormitorios se cobran por cama.
-  const TYPES = {
-    Doble: { name: 'Habitación Doble', cap: 2, beds: 'Una cama matrimonial', size: '18 m²', perks: ['Baño privado', 'Agua caliente', 'Wifi', 'Vista al jardín'], blurb: 'Para una pareja o dos amigos que quieren descansar después del río.' },
-    Triple: { name: 'Habitación Triple', cap: 3, beds: 'Una matrimonial y una individual', size: '24 m²', perks: ['Baño privado', 'Agua caliente', 'Wifi', 'Ventilador'], blurb: 'Espacio para tres, con una cama extra para el que llega más cansado.' },
-    'Cuádruple': { name: 'Habitación Cuádruple', cap: 4, beds: 'Dos camas matrimoniales', size: '30 m²', perks: ['Baño privado', 'Agua caliente', 'Wifi', 'Terraza'], blurb: 'Ideal para familias: dos camas grandes y una terraza para el café.' },
-    'Quíntuple': { name: 'Habitación Quíntuple', cap: 5, beds: 'Dos matrimoniales y una individual', size: '34 m²', perks: ['Baño privado', 'Agua caliente', 'Wifi', 'Hamaca'], blurb: 'Para grupos pequeños que viajan juntos y no quieren separarse.' },
-    Suite: { name: 'Suite del Río', cap: 3, beds: 'Una cama king y un sofá cama', size: '40 m²', perks: ['Baño con tina', 'Vista al río', 'Desayuno incluido', 'Wifi'], blurb: 'La mejor vista del hotel, con desayuno chapín incluido cada mañana.' },
-    Semi: { name: 'Semiprivada', cap: 2, beds: 'Una cama matrimonial', size: '14 m²', perks: ['Baño compartido', 'Agua caliente', 'Wifi', 'Casillero'], blurb: 'Privacidad para dormir y baño compartido a buen precio.' },
-    Dorm: { name: 'Dormitorio compartido', cap: 6, perBed: true, bedsPerRoom: 6, beds: 'Literas con cortina y lámpara', size: '6 camas', perks: ['Precio por cama', 'Casillero', 'Baño compartido', 'Wifi'], blurb: 'Para mochileros: conocés gente y gastás menos. El precio es por persona.' },
-  };
+  // Hotel elegido: viene de hoteles.js (el mismo archivo que lee la demo).
+  const H = window.RD_HOTELS;
   const ORDER = ['Doble', 'Semi', 'Triple', 'Cuádruple', 'Quíntuple', 'Suite', 'Dorm'];
-
-  // Ocupación de la demo (mismas fechas relativas a hoy). En dormitorios, 1 cama por reserva.
-  const BASE = [
-    { roomId: 'r1', checkin: iso(0), checkout: iso(3), status: 'confirmed', beds: 1 },
-    { roomId: 'r4', checkin: iso(-2), checkout: iso(0), status: 'confirmed', beds: 1 },
-    { roomId: 'r7', checkin: iso(-1), checkout: iso(2), status: 'confirmed', beds: 1 },
-    { roomId: 'r10', checkin: iso(0), checkout: iso(1), status: 'confirmed', beds: 1 },
-    { roomId: 'r3', checkin: iso(4), checkout: iso(6), status: 'pending', beds: 1 },
-    { roomId: 'r8', checkin: iso(7), checkout: iso(10), status: 'confirmed', beds: 1 },
-  ];
+  let HOTEL, ROOMS, TYPES, BASE;
+  function useHotel(id) {
+    const h = H.pick(id);
+    HOTEL = { ...h, freeCancelHours: 48 };
+    ROOMS = h.rooms;
+    TYPES = {};
+    [...new Set(h.rooms.map(r => r.type))].forEach(t => { TYPES[t] = H.typeOf(h, t); });
+    // Ocupación de la demo para ese hotel (mismas fechas relativas a hoy). En dormitorios, 1 cama por reserva.
+    BASE = h.reservations.map(([, , roomId, , a, b, , status]) => ({ roomId, checkin: iso(a), checkout: iso(b), status, beds: 1 }));
+    try { localStorage.setItem(H.KEY_HOTEL, h.id); } catch (e) { }
+    return HOTEL;
+  }
+  const savedHotel = () => { try { return localStorage.getItem(H.KEY_HOTEL); } catch (e) { return null; } };
 
   // ---------- Reservas web guardadas en el navegador ----------
   const KEY = 'roomdesk_reservas_web';
@@ -81,7 +58,8 @@
 
   // ---------- Disponibilidad ----------
   const overlaps = (a, b) => a.checkin < b.checkout && b.checkin < a.checkout;
-  const stays = (exceptCode) => [...BASE, ...load().filter(b => b.status !== 'cancelled' && b.code !== exceptCode)];
+  const mine = b => (b.hotel || 'hotel-ejemplo') === HOTEL.id;
+  const stays = (exceptCode) => [...BASE, ...load().filter(b => mine(b) && b.status !== 'cancelled' && b.code !== exceptCode)];
   // Camas o habitación libres para todas las noches del rango.
   function roomFree(room, checkin, checkout, guests, exceptCode) {
     if (room.status === 'Mantenimiento') return false;
@@ -97,7 +75,7 @@
   }
   function search(checkin, checkout, adults, children) {
     const guests = adults + children, n = daysBetween(checkin, checkout);
-    return ORDER.map(type => {
+    return ORDER.filter(type => TYPES[type]).map(type => {
       const t = TYPES[type], rooms = ROOMS.filter(r => r.type === type), price = rooms[0].price;
       const free = rooms.filter(r => roomFree(r, checkin, checkout, guests));
       const units = t.perBed ? guests : 1;
@@ -117,5 +95,6 @@
   }
   const canCancelFree = b => daysBetween(iso(0), b.checkin) * 24 >= HOTEL.freeCancelHours;
 
-  window.RD = { HOTEL, ROOMS, TYPES, KEY, iso, addDays, daysBetween, fmtDate, fmtLong, money, usd, RATE, load, save, find, update, newCode, search, roomFree, validDates, canCancelFree };
+  useHotel(new URLSearchParams(location.search).get('hotel') || savedHotel());
+  window.RD = { get HOTEL() { return HOTEL; }, get ROOMS() { return ROOMS; }, get TYPES() { return TYPES; }, HOTELS: H.HOTELS, useHotel, photo: H.photo, KEY, iso, addDays, daysBetween, fmtDate, fmtLong, money, usd, RATE, load, save, find, update, newCode, search, roomFree, validDates, canCancelFree };
 })();
