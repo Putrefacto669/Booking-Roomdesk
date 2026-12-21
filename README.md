@@ -8,7 +8,7 @@ Motor de reservas de RoomDesk para **cuatro hoteles de ejemplo** (ficticios, en 
 ## Cómo funciona
 
 - Los hoteles, sus habitaciones, fotos y reservas están en `hoteles.js`. La [demo de RoomDesk](https://putrefacto669.github.io/RoomDesk-Demo/) lee **ese mismo archivo**: el selector de hotel del panel muestra las mismas habitaciones y la misma ocupación que ve el huésped.
-- Las reservas se guardan en el navegador (`localStorage`, clave `roomdesk_reservas_web`). Como la demo vive en el mismo sitio (`putrefacto669.github.io`), el panel las muestra en el calendario como **Directo Web**: si se confirman o cancelan en el panel, el huésped lo ve en **Mi reserva**, y si el huésped cancela, el panel avisa.
+- Las reservas se guardan en el navegador (`localStorage`, clave `roomdesk_reservas_web`). Como la demo vive en el mismo sitio (`putrefacto669.github.io`), el panel las muestra en el calendario como **RoomBooking**: si se confirman o cancelan en el panel, el huésped lo ve en **Mi reserva**, y si el huésped cancela, el panel avisa.
 - En la demo cada hotel tiene su cuenta: `admin`/`1234` (Hotel Ejemplo), `posada`/`2345`, `lago`/`3456` y `selva`/`4567`. Según la cuenta, el panel abre ese hotel.
 - **Pagar ahora** confirma la reserva al instante; **Pagar al llegar** la deja pendiente hasta que el hotel la confirme.
 - El pago es una simulación: no se cobra nada y no se piden datos de tarjeta.

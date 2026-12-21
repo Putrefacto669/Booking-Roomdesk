@@ -240,7 +240,7 @@ document.addEventListener('DOMContentLoaded', () => {
         checkin: state.checkin, checkout: state.checkout, adults: state.ad, children: state.ni, beds: r.perBed ? people : 1,
         price: r.price, total: r.total, guest: { ...state.guest, dial: dialOf(state.guest.country) },
         payment: mode, paid: mode === 'card', status: mode === 'card' ? 'confirmed' : 'pending',
-        channel: 'Directo Web', createdAt: new Date().toISOString(),
+        channel: 'RoomBooking', createdAt: new Date().toISOString(),
       };
       const list = RD.load(); list.push(b);
       if (!RD.save(list)) { toast('Tu navegador no deja guardar datos. Probá sin modo incógnito.'); return; }

@@ -52,12 +52,12 @@
       ],
       // [id, huésped, habitación, precio, entra, sale (días desde hoy), canal, estado]
       reservations: [
-        ['res1', 'g1', 'r1', 250, 0, 3, 'Directo Web', 'confirmed'],
+        ['res1', 'g1', 'r1', 250, 0, 3, 'RoomBooking', 'confirmed'],
         ['res2', 'g2', 'r4', 340, -2, 0, 'Booking.com', 'confirmed'],
         ['res3', 'g3', 'r7', 420, -1, 2, 'Airbnb', 'confirmed'],
-        ['res4', 'g4', 'r10', 95, 0, 1, 'Directo Web', 'confirmed'],
+        ['res4', 'g4', 'r10', 95, 0, 1, 'RoomBooking', 'confirmed'],
         ['res5', 'g5', 'r3', 250, 4, 6, 'Booking.com', 'pending'],
-        ['res6', 'g6', 'r8', 580, 7, 10, 'Directo Web', 'confirmed'],
+        ['res6', 'g6', 'r8', 580, 7, 10, 'RoomBooking', 'confirmed'],
       ],
       // [id, reserva, concepto, categoría, monto, día]
       consumptions: [
@@ -93,9 +93,9 @@
         { id: 'g4', name: 'Familia Pérez Ortiz', email: 'perez.ortiz@example.com', country: 'SV', phone: '7012 3456', docType: 'Pasaporte', doc: 'B7766554' },
       ],
       reservations: [
-        ['res1', 'g1', 'r7', 780, -1, 2, 'Directo Web', 'confirmed'],
+        ['res1', 'g1', 'r7', 780, -1, 2, 'RoomBooking', 'confirmed'],
         ['res2', 'g2', 'r1', 420, 0, 4, 'Booking.com', 'confirmed'],
-        ['res3', 'g3', 'r4', 520, 2, 3, 'Directo Web', 'pending'],
+        ['res3', 'g3', 'r4', 520, 2, 3, 'RoomBooking', 'pending'],
         ['res4', 'g4', 'r5', 520, 5, 8, 'Airbnb', 'confirmed'],
       ],
       consumptions: [
@@ -127,7 +127,7 @@
       ],
       reservations: [
         ['res1', 'g1', 'r4', 650, 0, 3, 'Airbnb', 'confirmed'],
-        ['res2', 'g2', 'r1', 300, -2, 1, 'Directo Web', 'confirmed'],
+        ['res2', 'g2', 'r1', 300, -2, 1, 'RoomBooking', 'confirmed'],
         ['res3', 'g3', 'r6', 110, 1, 4, 'Booking.com', 'confirmed'],
       ],
       consumptions: [
@@ -160,8 +160,8 @@
       ],
       reservations: [
         ['res1', 'g1', 'r1', 280, -1, 1, 'Booking.com', 'confirmed'],
-        ['res2', 'g2', 'r4', 360, 0, 2, 'Directo Web', 'confirmed'],
-        ['res3', 'g3', 'r6', 560, 3, 5, 'Directo Web', 'pending'],
+        ['res2', 'g2', 'r4', 360, 0, 2, 'RoomBooking', 'confirmed'],
+        ['res3', 'g3', 'r6', 560, 3, 5, 'RoomBooking', 'pending'],
       ],
       consumptions: [
         ['c1', 'res1', 'Tour al amanecer en Tikal', 'Actividades', 450, 0],
@@ -367,7 +367,7 @@
 
   // ---------- Reservas web de ejemplo ----------
   // Como si un huésped las hubiera hecho en el motor de reservas: sirven para probar
-  // "Mi reserva" y para verlas en el panel de la demo como Directo Web.
+  // "Mi reserva" y para verlas en el panel de la demo como RoomBooking.
   // [código, hotel, habitación, entra, sale (días desde hoy), camas, pago, estado, huésped]
   const SAMPLES = [
     ['RD-EJ7K2M', 'hotel-ejemplo', 'r2', 2, 5, 1, 'card', 'confirmed', ['Valentina Cruz', 'valentina.cruz@example.com', 'CO', '300 456 7890', 'Pasaporte', 'AV1234567']],
@@ -406,7 +406,7 @@
         checkin: day(a), checkout: day(b), adults: t.perBed ? beds : Math.min(2, t.cap), children: 0, beds: t.perBed ? beds : 1,
         price: room.price, total: room.price * nights * (t.perBed ? beds : 1),
         guest: { name, gender: GENDER[code] || 'Prefiero no decirlo', email, country, phone, docType, doc, eta: '', notes: '', dial: DIAL[country] || '' },
-        payment: pay, paid: pay === 'card', status, channel: 'Directo Web', sample: true,
+        payment: pay, paid: pay === 'card', status, channel: 'RoomBooking', sample: true,
         createdAt: created.toISOString(), ...(status === 'cancelled' ? { cancelledBy: 'huésped' } : {}),
       });
       added++;
