@@ -253,3 +253,8 @@ main { flex: 1; }
   .hp { flex: 0 0 76%; scroll-snap-align: start; }
   .sh-photos { height: 200px; }
 }
+
+/* Solo adultos */
+.steppers.one { grid-template-columns: minmax(0, 1fr); }
+.stepper small em { font-style: normal; font-size: .72rem; font-weight: 700; padding: 1px 6px; border-radius: 99px; background: var(--band); color: var(--muted); }
+.fb-note { grid-column: 1 / -1; margin-top: -2px; font-size: .82rem; font-weight: 600; color: var(--muted); }

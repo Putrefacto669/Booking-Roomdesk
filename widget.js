@@ -51,7 +51,7 @@
         <div class="brand"><b>Reservá directo</b><span>con RoomDesk</span></div>
         <label>Llegada<input type="date" name="in" min="${iso(0)}" value="${inDay}" required></label>
         <label>Salida<input type="date" name="out" min="${next(inDay, 1)}" value="${next(inDay, 2)}" required></label>
-        <label class="people">Personas<select name="ad">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<option value="${n}"${n === 2 ? ' selected' : ''}>${n} ${n === 1 ? 'adulto' : 'adultos'}</option>`).join('')}</select></label>
+        <label class="people">Huéspedes (+18)<select name="ad">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<option value="${n}"${n === 2 ? ' selected' : ''}>${n} ${n === 1 ? 'adulto' : 'adultos'}</option>`).join('')}</select></label>
         <button type="submit">Ver disponibilidad</button>
         <p class="err" role="alert"></p>
       </form>`;
@@ -67,7 +67,7 @@
       if (fout.value <= fin.value) { err.textContent = 'La salida tiene que ser después de la llegada.'; return; }
       err.textContent = '';
       const hotel = /^[a-z0-9-]{3,40}$/.test(host.dataset.hotel || '') ? `hotel=${host.dataset.hotel}&` : '';
-      const url = `${BASE}?${hotel}in=${fin.value}&out=${fout.value}&ad=${form.elements.ad.value}&ni=0`;
+      const url = `${BASE}?${hotel}in=${fin.value}&out=${fout.value}&ad=${form.elements.ad.value}`;
       if (host.dataset.target === '_blank') window.open(url, '_blank', 'noopener');
       else window.location.href = url;
     });

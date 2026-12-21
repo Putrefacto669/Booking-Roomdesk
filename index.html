@@ -11,11 +11,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Gluten:wght@800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="img/favicon.png">
   <link rel="stylesheet" href="comun.css?v=1">
-  <link rel="stylesheet" href="engine.css?v=3">
-  <script defer src="hoteles.js?v=1"></script>
+  <link rel="stylesheet" href="engine.css?v=4">
+  <script defer src="hoteles.js?v=2"></script>
   <script defer src="datos.js?v=2"></script>
   <script defer src="comun.js?v=1"></script>
-  <script defer src="engine.js?v=3"></script>
+  <script defer src="engine.js?v=5"></script>
 </head>
 <body>
   <a class="skip" href="#contenido">Saltar al contenido</a>
@@ -50,13 +50,13 @@
         <label class="fb-field"><span>Llegada</span><input type="date" id="f-in" required></label>
         <label class="fb-field"><span>Salida</span><input type="date" id="f-out" required></label>
         <div class="fb-field fb-people">
-          <span id="l-people">Personas</span>
-          <div class="steppers" role="group" aria-labelledby="l-people">
-            <div class="stepper"><small>Adultos</small><button type="button" data-step="ad" data-d="-1" aria-label="Quitar un adulto">−</button><output id="f-ad" aria-live="polite">2</output><button type="button" data-step="ad" data-d="1" aria-label="Sumar un adulto">+</button></div>
-            <div class="stepper"><small>Niños</small><button type="button" data-step="ni" data-d="-1" aria-label="Quitar un niño">−</button><output id="f-ni" aria-live="polite">0</output><button type="button" data-step="ni" data-d="1" aria-label="Sumar un niño">+</button></div>
+          <span id="l-people">Huéspedes</span>
+          <div class="steppers one" role="group" aria-labelledby="l-people">
+            <div class="stepper"><small>Adultos <em>+18</em></small><button type="button" data-step="ad" data-d="-1" aria-label="Quitar un huésped">−</button><output id="f-ad" aria-live="polite">2</output><button type="button" data-step="ad" data-d="1" aria-label="Sumar un huésped">+</button></div>
           </div>
         </div>
         <button class="btn fb-go" type="submit">Ver habitaciones</button>
+        <p class="fb-note">Solo para mayores de 18 años.</p>
         <p class="fb-error" id="search-error" role="alert"></p>
       </form>
     </section>
@@ -114,7 +114,7 @@
               <label class="paymode"><input type="radio" name="pay" value="hotel">
                 <span class="pm-box"><b>Pagar al llegar</b><span>Queda <strong>pendiente</strong> hasta que el hotel la confirme. Pagás en efectivo o tarjeta en recepción.</span></span></label>
             </fieldset>
-            <label class="terms"><input type="checkbox" id="pay-terms"> Acepto la política: cancelación gratis hasta 48 horas antes de la llegada. Entrada desde las 14:00 y salida hasta las 11:00.</label>
+            <label class="terms"><input type="checkbox" id="pay-terms"> Acepto la política: solo mayores de 18 años, cancelación gratis hasta 48 horas antes de la llegada. Entrada desde las 14:00 y salida hasta las 11:00.</label>
             <p class="fb-error" id="pay-error" role="alert"></p>
             <button class="btn btn-pay" type="submit" id="pay-btn"><span>Confirmar reserva</span></button>
           </form>
@@ -136,7 +136,7 @@
             <button class="btn btn-line" type="button" id="see-mine">Ver mi reserva</button>
             <button class="btn btn-line" type="button" data-go="new">Hacer otra reserva</button>
           </div>
-          <p class="demo-note">En la demo de RoomDesk esta reserva aparece en el calendario como <b>Directo Web</b>. <a href="https://putrefacto669.github.io/RoomDesk-Demo/" target="_blank" rel="noopener">Abrir el panel</a> (usuario admin, clave 1234).</p>
+          <p class="demo-note">En la demo de RoomDesk esta reserva aparece en el calendario como <b>Directo Web</b>. <a href="https://putrefacto669.github.io/RoomDesk-Demo/" target="_blank" rel="noopener">Abrir el panel</a> con la cuenta de este hotel: <span id="done-login"></span>.</p>
         </section>
 
         <!-- Consultar reserva -->

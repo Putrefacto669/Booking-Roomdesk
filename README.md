@@ -1,6 +1,6 @@
 # Booking RoomDesk
 
-Motor de reservas de RoomDesk para **cuatro hoteles de ejemplo** (ficticios, en Lanquín, Antigua, Atitlán y Petén): el huésped elige el hotel y las fechas, ve las habitaciones libres, deja sus datos, paga (simulado) y recibe un código para consultar o cancelar su reserva.
+Motor de reservas de RoomDesk para **cuatro hoteles de ejemplo** (ficticios, en Lanquín, Antigua, Atitlán y Petén): el huésped elige el hotel, las fechas y cuántos adultos van (por ahora solo mayores de 18), ve las habitaciones libres, deja sus datos, paga (simulado) y recibe un código para consultar o cancelar su reserva.
 
 - **Motor de reservas:** `index.html` (https://putrefacto669.github.io/Booking-Roomdesk/)
 - **Widget para la página de un hotel:** `widget.html` y `widget.js`
@@ -9,6 +9,7 @@ Motor de reservas de RoomDesk para **cuatro hoteles de ejemplo** (ficticios, en 
 
 - Los hoteles, sus habitaciones, fotos y reservas están en `hoteles.js`. La [demo de RoomDesk](https://putrefacto669.github.io/RoomDesk-Demo/) lee **ese mismo archivo**: el selector de hotel del panel muestra las mismas habitaciones y la misma ocupación que ve el huésped.
 - Las reservas se guardan en el navegador (`localStorage`, clave `roomdesk_reservas_web`). Como la demo vive en el mismo sitio (`putrefacto669.github.io`), el panel las muestra en el calendario como **Directo Web**: si se confirman o cancelan en el panel, el huésped lo ve en **Mi reserva**, y si el huésped cancela, el panel avisa.
+- En la demo cada hotel tiene su cuenta: `admin`/`1234` (Hotel Ejemplo), `posada`/`2345`, `lago`/`3456` y `selva`/`4567`. Según la cuenta, el panel abre ese hotel.
 - **Pagar ahora** confirma la reserva al instante; **Pagar al llegar** la deja pendiente hasta que el hotel la confirme.
 - El pago es una simulación: no se cobra nada y no se piden datos de tarjeta.
 - Cancelación gratis hasta 48 horas antes de la llegada.

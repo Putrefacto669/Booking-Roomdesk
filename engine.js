@@ -46,7 +46,7 @@ document.addEventListener('DOMContentLoaded', () => {
     RD.useHotel(b.dataset.hotel);
     state.type = null;
     paintHotel();
-    history.replaceState(null, '', `?hotel=${RD.HOTEL.id}&in=${fIn.value}&out=${fOut.value}&ad=${state.ad}&ni=${state.ni}`);
+    history.replaceState(null, '', `?hotel=${RD.HOTEL.id}&in=${fIn.value}&out=${fOut.value}&ad=${state.ad}`);
     go('rooms', false);
     renderRooms();
     toast(`Ahora ves ${RD.HOTEL.name}.`);
@@ -93,12 +93,12 @@ document.addEventListener('DOMContentLoaded', () => {
   state.checkin = okDate(params.get('in')) ? params.get('in') : RD.iso(1);
   state.checkout = okDate(params.get('out')) ? params.get('out') : RD.addDays(state.checkin, 2);
   state.ad = Math.min(8, Math.max(1, parseInt(params.get('ad'), 10) || 2));
-  state.ni = Math.min(6, Math.max(0, parseInt(params.get('ni'), 10) || 0));
+  state.ni = 0; // por ahora solo adultos: la mayoría de los hostales es para mayores de 18
   fIn.value = state.checkin; fOut.value = state.checkout;
-  const showPeople = () => { $('f-ad').textContent = state.ad; $('f-ni').textContent = state.ni; };
+  const showPeople = () => { $('f-ad').textContent = state.ad; };
   showPeople();
   document.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => {
-    const k = b.dataset.step, d = +b.dataset.d, lim = k === 'ad' ? [1, 8] : [0, 6];
+    const k = b.dataset.step, d = +b.dataset.d, lim = [1, 8];
     state[k] = Math.min(lim[1], Math.max(lim[0], state[k] + d));
     showPeople();
   }));
@@ -113,7 +113,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('search-error').textContent = err;
     if (err) return;
     state.checkin = fIn.value; state.checkout = fOut.value; state.type = null;
-    history.replaceState(null, '', `?hotel=${RD.HOTEL.id}&in=${state.checkin}&out=${state.checkout}&ad=${state.ad}&ni=${state.ni}`);
+    history.replaceState(null, '', `?hotel=${RD.HOTEL.id}&in=${state.checkin}&out=${state.checkout}&ad=${state.ad}`);
     go('rooms');
     renderRooms();
   });
@@ -174,7 +174,7 @@ document.addEventListener('DOMContentLoaded', () => {
       <dl class="s-list">
         <div><dt>Llegada</dt><dd>${RD.fmtDate(state.checkin)}<small>desde las ${RD.HOTEL.checkin}</small></dd></div>
         <div><dt>Salida</dt><dd>${RD.fmtDate(state.checkout)}<small>hasta las ${RD.HOTEL.checkout}</small></dd></div>
-        <div><dt>Personas</dt><dd>${state.ad} ${state.ad === 1 ? 'adulto' : 'adultos'}${state.ni ? ` y ${state.ni} ${state.ni === 1 ? 'niño' : 'niños'}` : ''}</dd></div>
+        <div><dt>Huéspedes</dt><dd>${state.ad} ${state.ad === 1 ? 'adulto' : 'adultos'}</dd></div>
       </dl>
       <p class="s-line"><span>${RD.money(r.price)} × ${r.perBed ? `${people} ${people === 1 ? 'cama' : 'camas'} × ` : ''}${r.nights} ${r.nights === 1 ? 'noche' : 'noches'}</span><span>${RD.money(r.total)}</span></p>
       <p class="s-total"><span>Total</span><span>${RD.money(r.total)}<small>${RD.usd(r.total)} (Q${RD.RATE} por dólar)</small></span></p>
@@ -262,6 +262,8 @@ document.addEventListener('DOMContentLoaded', () => {
       ? `Te esperamos el ${RD.fmtLong(b.checkin)}. Guardá tu código para consultar o cancelar.`
       : `Quedó pendiente: el hotel la confirma en cuanto la revise. Guardá tu código para ver cuándo cambia.`;
     $('done-ticket').innerHTML = ticket(b);
+    const acc = RD.HOTEL.login;
+    $('done-login').innerHTML = acc ? `usuario <b>${esc(acc.user)}</b>, clave <b>${esc(acc.pass)}</b>` : 'la del hotel';
     go('done');
     document.dispatchEvent(new CustomEvent('rd:cheer'));
   }

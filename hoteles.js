@@ -17,7 +17,7 @@
 
   const HOTELS = [
     {
-      id: 'hotel-ejemplo', name: 'Hotel Ejemplo', short: 'Lanquín', place: 'Lanquín, Alta Verapaz', tagline: 'A 10 km de las pozas de Semuc Champey',
+      id: 'hotel-ejemplo', login: { user: 'admin', pass: '1234' }, name: 'Hotel Ejemplo', short: 'Lanquín', place: 'Lanquín, Alta Verapaz', tagline: 'A 10 km de las pozas de Semuc Champey',
       checkin: '14:00', checkout: '11:00', hero: 'semuc', gallery: ['semuc', 'cahabon', 'lanquin'],
       types: {
         Doble: { name: 'Habitación Doble', size: '18 m²', perks: ['Baño privado', 'Agua caliente', 'Wifi', 'Vista al jardín'], blurb: 'Para una pareja o dos amigos que quieren descansar después del río.', photo: 'doble' },
@@ -68,7 +68,7 @@
       ],
     },
     {
-      id: 'posada-ejemplo', name: 'Posada Ejemplo', short: 'Antigua', place: 'Antigua Guatemala, Sacatepéquez', tagline: 'Casa colonial a dos cuadras del Arco de Santa Catalina',
+      id: 'posada-ejemplo', login: { user: 'posada', pass: '2345' }, name: 'Posada Ejemplo', short: 'Antigua', place: 'Antigua Guatemala, Sacatepéquez', tagline: 'Casa colonial a dos cuadras del Arco de Santa Catalina',
       checkin: '15:00', checkout: '12:00', hero: 'antigua', gallery: ['antigua', 'antigua2', 'agua'],
       types: {
         Doble: { name: 'Habitación Colonial', size: '20 m²', perks: ['Baño privado', 'Agua caliente', 'Wifi', 'Patio interior'], blurb: 'Techos altos, piso de barro y la fuente del patio de fondo.', photo: 'colonial' },
@@ -104,7 +104,7 @@
       ],
     },
     {
-      id: 'casa-lago-ejemplo', name: 'Casa del Lago Ejemplo', short: 'Atitlán', place: 'San Marcos La Laguna, Sololá', tagline: 'A la orilla del lago de Atitlán, frente a tres volcanes',
+      id: 'casa-lago-ejemplo', login: { user: 'lago', pass: '3456' }, name: 'Casa del Lago Ejemplo', short: 'Atitlán', place: 'San Marcos La Laguna, Sololá', tagline: 'A la orilla del lago de Atitlán, frente a tres volcanes',
       checkin: '14:00', checkout: '11:00', hero: 'atitlan', gallery: ['atitlan', 'atitlan2', 'atitlan3'],
       types: {
         Doble: { name: 'Habitación Vista al Lago', size: '18 m²', perks: ['Baño privado', 'Agua caliente', 'Wifi', 'Vista al lago'], blurb: 'Despertás con el lago y los volcanes en la ventana.', photo: 'lago' },
@@ -136,7 +136,7 @@
       ],
     },
     {
-      id: 'lodge-selva-ejemplo', name: 'Lodge Selva Ejemplo', short: 'Petén', place: 'Flores, Petén', tagline: 'En la isla de Flores, a una hora de Tikal',
+      id: 'lodge-selva-ejemplo', login: { user: 'selva', pass: '4567' }, name: 'Lodge Selva Ejemplo', short: 'Petén', place: 'Flores, Petén', tagline: 'En la isla de Flores, a una hora de Tikal',
       checkin: '13:00', checkout: '10:00', hero: 'tikal', gallery: ['tikal', 'flores', 'tikal2'],
       types: {
         Doble: { name: 'Habitación Isla', size: '18 m²', perks: ['Baño privado', 'Aire acondicionado', 'Wifi', 'Vista al lago Petén Itzá'], blurb: 'Fresca y cómoda para descansar del calor después de Tikal.', photo: 'isla' },
