@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Reservá directo en Hotel Ejemplo con RoomDesk: elegí tus fechas, mirá las habitaciones libres y confirmá en minutos.">
+  <title>Reservar · Hotel Ejemplo · RoomDesk</title>
+  <script>try { if (localStorage.getItem('roomdesk_theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) { }</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gluten:wght@800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="img/favicon.png">
+  <link rel="stylesheet" href="comun.css?v=1">
+  <link rel="stylesheet" href="engine.css?v=2">
+  <script defer src="datos.js?v=1"></script>
+  <script defer src="comun.js?v=1"></script>
+  <script defer src="engine.js?v=2"></script>
+</head>
+<body>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+
+  <header class="top wrap">
+    <a class="brand" href="./" aria-label="Reservar en Hotel Ejemplo, inicio">
+      <img src="img/roomdesk-emblema.webp" alt="" width="200" height="225">
+      <span><b class="hotel-name">Hotel Ejemplo</b><small>Reservas con <span class="logo-word">RoomDesk</span></small></span>
+    </a>
+    <div class="top-actions">
+      <a class="btn btn-small btn-line" href="#mi-reserva" data-go="lookup">Mi reserva</a>
+      <button class="theme" type="button" data-theme-toggle aria-label="Cambiar entre modo claro y oscuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <!-- Buscador de fechas -->
+    <section class="search-hero wrap" aria-labelledby="t-buscar">
+      <div class="sh-text">
+        <p class="kicker">Lanquín, Alta Verapaz · a 10 km de Semuc Champey</p>
+        <h1 id="t-buscar">Reservá directo, <span>sin comisiones</span></h1>
+        <p class="lead">Elegí tus fechas, mirá qué habitaciones quedan libres y confirmá en un par de minutos.</p>
+      </div>
+      <form class="finder-box" id="search-form" novalidate>
+        <label class="fb-field"><span>Llegada</span><input type="date" id="f-in" required></label>
+        <label class="fb-field"><span>Salida</span><input type="date" id="f-out" required></label>
+        <div class="fb-field fb-people">
+          <span id="l-people">Personas</span>
+          <div class="steppers" role="group" aria-labelledby="l-people">
+            <div class="stepper"><small>Adultos</small><button type="button" data-step="ad" data-d="-1" aria-label="Quitar un adulto">−</button><output id="f-ad" aria-live="polite">2</output><button type="button" data-step="ad" data-d="1" aria-label="Sumar un adulto">+</button></div>
+            <div class="stepper"><small>Niños</small><button type="button" data-step="ni" data-d="-1" aria-label="Quitar un niño">−</button><output id="f-ni" aria-live="polite">0</output><button type="button" data-step="ni" data-d="1" aria-label="Sumar un niño">+</button></div>
+          </div>
+        </div>
+        <button class="btn fb-go" type="submit">Ver habitaciones</button>
+        <p class="fb-error" id="search-error" role="alert"></p>
+      </form>
+    </section>
+
+    <!-- Pasos -->
+    <ol class="steps wrap" aria-label="Pasos para reservar">
+      <li data-s="rooms">Habitación</li><li data-s="guest">Tus datos</li><li data-s="pay">Pago</li><li data-s="done">Listo</li>
+    </ol>
+
+    <div class="flow wrap">
+      <div class="flow-main">
+        <!-- 1. Habitaciones -->
+        <section class="pane" id="p-rooms" aria-labelledby="t-rooms">
+          <h2 id="t-rooms" class="pane-title">Habitaciones disponibles</h2>
+          <p class="pane-sub" id="rooms-sub" aria-live="polite"></p>
+          <div class="rooms" id="rooms"></div>
+        </section>
+
+        <!-- 2. Datos del huésped -->
+        <section class="pane" id="p-guest" aria-labelledby="t-guest" hidden>
+          <button class="back" type="button" data-go="rooms">← Cambiar habitación</button>
+          <h2 id="t-guest" class="pane-title">Tus datos</h2>
+          <p class="pane-sub">Los usamos solo para tu reserva y para escribirte si hace falta.</p>
+          <form id="guest-form" class="gform" novalidate>
+            <div class="g-row"><label class="g-field g-wide">Nombre completo<input id="g-name" autocomplete="name" required></label></div>
+            <div class="g-row">
+              <label class="g-field">Correo electrónico<input id="g-email" type="email" autocomplete="email" inputmode="email" required></label>
+              <div class="g-field">Teléfono
+                <div class="g-phone"><select id="g-country" aria-label="País del teléfono"></select><input id="g-phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="5555 1234" aria-label="Número de teléfono"></div>
+              </div>
+            </div>
+            <div class="g-row">
+              <label class="g-field">Documento<select id="g-doctype"><option>DPI</option><option selected>Pasaporte</option><option>Otro</option></select></label>
+              <label class="g-field">Número de documento<input id="g-doc" autocomplete="off" placeholder="G12345678"></label>
+            </div>
+            <div class="g-row">
+              <label class="g-field">Hora estimada de llegada<select id="g-eta"><option value="">No sé todavía</option><option>14:00 – 16:00</option><option>16:00 – 18:00</option><option>18:00 – 20:00</option><option>Después de las 20:00</option></select></label>
+              <label class="g-field">Pedidos especiales <small>(opcional)</small><input id="g-notes" maxlength="160" placeholder="Cuna, llegada tarde, alergias…"></label>
+            </div>
+            <button class="btn" type="submit">Seguir al pago</button>
+          </form>
+        </section>
+
+        <!-- 3. Pago (simulado) -->
+        <section class="pane" id="p-pay" aria-labelledby="t-pay" hidden>
+          <button class="back" type="button" data-go="guest">← Volver a tus datos</button>
+          <h2 id="t-pay" class="pane-title">¿Cómo querés pagar?</h2>
+          <p class="pane-sub">Esta es una demo: <b>no se cobra nada</b> y no te pedimos datos de tarjeta.</p>
+          <form id="pay-form" novalidate>
+            <fieldset class="paymodes">
+              <legend class="sr">Forma de pago</legend>
+              <label class="paymode"><input type="radio" name="pay" value="card" checked>
+                <span class="pm-box"><b>Pagar ahora</b><span>Tu reserva queda <strong>confirmada</strong> al instante.</span>
+                  <span class="fake-card" aria-hidden="true"><i></i><em>Tarjeta de prueba</em><code>•••• •••• •••• 4242</code></span></span></label>
+              <label class="paymode"><input type="radio" name="pay" value="hotel">
+                <span class="pm-box"><b>Pagar al llegar</b><span>Queda <strong>pendiente</strong> hasta que el hotel la confirme. Pagás en efectivo o tarjeta en recepción.</span></span></label>
+            </fieldset>
+            <label class="terms"><input type="checkbox" id="pay-terms"> Acepto la política: cancelación gratis hasta 48 horas antes de la llegada. Entrada desde las 14:00 y salida hasta las 11:00.</label>
+            <p class="fb-error" id="pay-error" role="alert"></p>
+            <button class="btn btn-pay" type="submit" id="pay-btn"><span>Confirmar reserva</span></button>
+          </form>
+        </section>
+
+        <!-- 4. Confirmación -->
+        <section class="pane done" id="p-done" aria-labelledby="t-done" hidden tabindex="-1">
+          <div class="done-yeti yeti" data-yeti aria-hidden="true"></div>
+          <h2 id="t-done" class="pane-title">¡Reserva lista!</h2>
+          <p class="pane-sub" id="done-sub"></p>
+          <div class="code-box">
+            <small>Tu código de reserva</small>
+            <b id="done-code"></b>
+            <button class="copy" type="button" id="copy-code">Copiar</button>
+          </div>
+          <div class="ticket" id="done-ticket"></div>
+          <div class="done-acts">
+            <button class="btn" type="button" id="ics-btn">Agregar a mi calendario</button>
+            <button class="btn btn-line" type="button" id="see-mine">Ver mi reserva</button>
+            <button class="btn btn-line" type="button" data-go="new">Hacer otra reserva</button>
+          </div>
+          <p class="demo-note">En la demo de RoomDesk esta reserva aparece en el calendario como <b>Directo Web</b>. <a href="https://putrefacto669.github.io/RoomDesk-Demo/" target="_blank" rel="noopener">Abrir el panel</a> (usuario admin, clave 1234).</p>
+        </section>
+
+        <!-- Consultar reserva -->
+        <section class="pane" id="p-lookup" aria-labelledby="t-lookup" hidden>
+          <button class="back" type="button" data-go="rooms">← Volver a reservar</button>
+          <h2 id="t-lookup" class="pane-title">Mi reserva</h2>
+          <p class="pane-sub">Escribí tu código y el correo con el que reservaste.</p>
+          <form id="lookup-form" class="gform" novalidate>
+            <div class="g-row">
+              <label class="g-field">Código de reserva<input id="l-code" autocomplete="off" autocapitalize="characters" placeholder="RD-XXXXXX" required></label>
+              <label class="g-field">Correo electrónico<input id="l-email" type="email" autocomplete="email" required></label>
+            </div>
+            <p class="fb-error" id="lookup-error" role="alert"></p>
+            <button class="btn" type="submit">Buscar mi reserva</button>
+          </form>
+          <div id="lookup-result" aria-live="polite"></div>
+        </section>
+      </div>
+
+      <!-- Resumen -->
+      <aside class="summary" id="summary" aria-label="Resumen de tu reserva" hidden>
+        <h2>Tu estadía</h2>
+        <div id="sum-body"></div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="foot wrap">
+    <span class="foot-brand"><img src="img/roomdesk-emblema.webp" alt="" width="200" height="225" loading="lazy"><span>Motor de reservas de <span class="foot-logo">RoomDesk</span></span></span>
+    <span>Demo con datos de ejemplo · <a href="widget.html">Widget para tu página</a></span>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
