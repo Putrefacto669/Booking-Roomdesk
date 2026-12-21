@@ -95,6 +95,7 @@
   }
   const canCancelFree = b => daysBetween(iso(0), b.checkin) * 24 >= HOTEL.freeCancelHours;
 
+  H.seedSamples(); // reservas web de ejemplo para probar "Mi reserva"
   useHotel(new URLSearchParams(location.search).get('hotel') || savedHotel());
-  window.RD = { get HOTEL() { return HOTEL; }, get ROOMS() { return ROOMS; }, get TYPES() { return TYPES; }, HOTELS: H.HOTELS, useHotel, photo: H.photo, KEY, iso, addDays, daysBetween, fmtDate, fmtLong, money, usd, RATE, load, save, find, update, newCode, search, roomFree, validDates, canCancelFree };
+  window.RD = { get HOTEL() { return HOTEL; }, get ROOMS() { return ROOMS; }, get TYPES() { return TYPES; }, HOTELS: H.HOTELS, SAMPLE_CODES: H.SAMPLE_CODES, useHotel, photo: H.photo, KEY, iso, addDays, daysBetween, fmtDate, fmtLong, money, usd, RATE, load, save, find, update, newCode, search, roomFree, validDates, canCancelFree };
 })();

@@ -258,3 +258,18 @@ main { flex: 1; }
 .steppers.one { grid-template-columns: minmax(0, 1fr); }
 .stepper small em { font-style: normal; font-size: .72rem; font-weight: 700; padding: 1px 6px; border-radius: 99px; background: var(--band); color: var(--muted); }
 .fb-note { grid-column: 1 / -1; margin-top: -2px; font-size: .82rem; font-weight: 600; color: var(--muted); }
+
+/* Reservas de ejemplo en "Mi reserva" */
+.samples { margin-top: 28px; padding: clamp(18px, 2.6vw, 26px); border-radius: 24px; border: 2px dashed var(--line); }
+.samples h3 { font: 900 1.4rem/1.1 var(--display); color: var(--blue); }
+.samples > p { margin-top: 6px; color: var(--muted); font-size: .92rem; }
+#samples { display: grid; gap: 8px; margin-top: 14px; }
+#samples li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: 10px 14px; padding: 12px 14px; border-radius: 16px; background: var(--paper); border: 1px solid var(--line); }
+.sm-who { display: grid; line-height: 1.3; min-width: 0; }
+.sm-who small { color: var(--muted); font-size: .82rem; }
+#samples code { font: 700 .86rem ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--blue); }
+.st-past { background: var(--band); color: var(--muted); }
+@media (max-width: 640px) {
+  #samples li { grid-template-columns: minmax(0, 1fr) auto; }
+  .sm-who { grid-column: 1 / -1; }
+}

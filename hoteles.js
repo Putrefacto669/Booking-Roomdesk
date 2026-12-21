@@ -365,5 +365,54 @@
     return p ? { ...p, src: p.thumb.replace(/\/\d+px-/, `/${w}px-`) } : null;
   };
 
-  window.RD_HOTELS = { HOTELS, PHOTOS, BASE_TYPES, pick, typeOf, photo, KEY_HOTEL: 'roomdesk_hotel' };
+  // ---------- Reservas web de ejemplo ----------
+  // Como si un huésped las hubiera hecho en el motor de reservas: sirven para probar
+  // "Mi reserva" y para verlas en el panel de la demo como Directo Web.
+  // [código, hotel, habitación, entra, sale (días desde hoy), camas, pago, estado, huésped]
+  const SAMPLES = [
+    ['RD-EJ7K2M', 'hotel-ejemplo', 'r2', 2, 5, 1, 'card', 'confirmed', ['Valentina Cruz', 'valentina.cruz@example.com', 'CO', '300 456 7890', 'Pasaporte', 'AV1234567']],
+    ['RD-EJ4P9Q', 'hotel-ejemplo', 'r6', 9, 12, 1, 'hotel', 'pending', ['Familia Méndez', 'familia.mendez@example.com', 'GT', '5544 3322', 'DPI', '2233 44556 0101']],
+    ['RD-EJ3C8W', 'hotel-ejemplo', 'r12', 5, 6, 1, 'hotel', 'cancelled', ['Jonas Weber', 'jonas.weber@example.com', 'DE', '160 1234567', 'Pasaporte', 'C4F7G8H9J']],
+    ['RD-EJ2H6T', 'hotel-ejemplo', 'r9', -6, -3, 1, 'card', 'confirmed', ['Grupo Amigos Xela', 'amigos.xela@example.com', 'GT', '7765 4433', 'DPI', '1876 54321 0901']],
+    ['RD-PA5N3R', 'posada-ejemplo', 'r2', 1, 3, 1, 'card', 'confirmed', ['Emma Clarke', 'emma.clarke@example.com', 'GB', '7700 900123', 'Pasaporte', '533445566']],
+    ['RD-PA8V2K', 'posada-ejemplo', 'r8', 6, 9, 1, 'hotel', 'pending', ['Roberto Aguilar', 'roberto.aguilar@example.com', 'MX', '33 1234 5678', 'Pasaporte', 'G55667788']],
+    ['RD-LA6M4X', 'casa-lago-ejemplo', 'r5', 2, 4, 1, 'card', 'confirmed', ['Noa Levi', 'noa.levi@example.com', 'IL', '52 123 4567', 'Pasaporte', '31234567']],
+    ['RD-LA9D3F', 'casa-lago-ejemplo', 'r6', 5, 7, 2, 'hotel', 'pending', ['Mateo y Lucas Silva', 'silva.hermanos@example.com', 'AR', '11 2345 6789', 'Pasaporte', 'AAB123456']],
+    ['RD-SE4T7B', 'lodge-selva-ejemplo', 'r2', 1, 3, 1, 'card', 'confirmed', ['Chloé Dubois', 'chloe.dubois@example.com', 'FR', '6 98 76 54 32', 'Pasaporte', '20CD45678']],
+    ['RD-SE2W8J', 'lodge-selva-ejemplo', 'r7', 4, 6, 3, 'hotel', 'pending', ['Mochileros de Quetzaltenango', 'mochileros.xela@example.com', 'GT', '4455 6677', 'DPI', '2011 22334 0901']],
+  ];
+  const KEY_WEB = 'roomdesk_reservas_web';
+  const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  const DIAL = { GT: '+502', CO: '+57', DE: '+49', GB: '+44', MX: '+52', IL: '+972', AR: '+54', FR: '+33' };
+  // Agrega las que falten sin tocar las que ya están (si las cancelaron, siguen canceladas).
+  function seedSamples() {
+    let list;
+    try { list = JSON.parse(localStorage.getItem(KEY_WEB)); } catch (e) { list = null; }
+    if (!Array.isArray(list)) list = [];
+    const have = new Map(list.map(b => [b.code, b]));
+    let added = 0, moved = 0;
+    SAMPLES.forEach(([code, hotelId, roomId, a, b, beds, pay, status, [name, email, country, phone, docType, doc]]) => {
+      const old = have.get(code);
+      if (old) {
+        // Si nadie la tocó (ni el huésped ni el panel), se corre para que siga siendo "desde hoy".
+        if (!old.updatedAt && (old.checkin !== day(a) || old.checkout !== day(b))) { old.checkin = day(a); old.checkout = day(b); moved++; }
+        return;
+      }
+      const h = pick(hotelId), room = h.rooms.find(r => r.id === roomId), t = typeOf(h, room.type);
+      const nights = b - a, created = new Date(Date.now() - (6 + added) * 3600e3);
+      list.push({
+        code, hotel: h.id, hotelName: h.name, roomId, roomNumber: room.number, type: room.type, typeName: t.name,
+        checkin: day(a), checkout: day(b), adults: t.perBed ? beds : Math.min(2, t.cap), children: 0, beds: t.perBed ? beds : 1,
+        price: room.price, total: room.price * nights * (t.perBed ? beds : 1),
+        guest: { name, email, country, phone, docType, doc, eta: '', notes: '', dial: DIAL[country] || '' },
+        payment: pay, paid: pay === 'card', status, channel: 'Directo Web', sample: true,
+        createdAt: created.toISOString(), ...(status === 'cancelled' ? { cancelledBy: 'huésped' } : {}),
+      });
+      added++;
+    });
+    if (added || moved) try { localStorage.setItem(KEY_WEB, JSON.stringify(list)); } catch (e) { }
+    return added;
+  }
+
+  window.RD_HOTELS = { HOTELS, PHOTOS, BASE_TYPES, pick, typeOf, photo, seedSamples, SAMPLE_CODES: SAMPLES.map(x => x[0]), KEY_HOTEL: 'roomdesk_hotel' };
 })();

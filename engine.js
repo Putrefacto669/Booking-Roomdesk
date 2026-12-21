@@ -318,12 +318,38 @@ document.addEventListener('DOMContentLoaded', () => {
       const upd = RD.update(b.code, { status: 'cancelled', cancelledBy: 'huésped' });
       toast('Reserva cancelada. La habitación vuelve a quedar libre.');
       showMine(upd);
+      renderSamples();
     });
   }
   $('lookup-form').addEventListener('submit', e => { e.preventDefault(); lookup(); });
+
+  // Reservas de ejemplo: una lista para probar "Mi reserva" sin reservar primero.
+  function renderSamples() {
+    const list = RD.load().filter(b => b.sample).sort((a, b) => a.checkin.localeCompare(b.checkin));
+    $('samples').innerHTML = list.map(b => {
+      const [label, cls] = STATUS[b.status];
+      const ended = b.status !== 'cancelled' && b.checkout <= RD.iso(0);
+      return `<li>
+        <span class="sm-who"><b>${esc(b.guest.name)}</b><small>${esc(b.hotelName)} · ${esc(b.typeName)} · ${RD.fmtDate(b.checkin)} → ${RD.fmtDate(b.checkout)}</small></span>
+        <code>${esc(b.code)}</code>
+        <span class="badge ${ended ? 'st-past' : cls}">${ended ? 'Terminada' : label}</span>
+        <button class="btn btn-small btn-line" type="button" data-sample="${esc(b.code)}">Ver</button>
+      </li>`;
+    }).join('');
+  }
+  $('samples').addEventListener('click', e => {
+    const b = e.target.closest('[data-sample]');
+    if (!b) return;
+    const r = RD.find(b.dataset.sample);
+    $('l-code').value = r.code; $('l-email').value = r.guest.email;
+    lookup();
+    $('lookup-result').scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth', block: 'start' });
+  });
+  renderSamples();
   // Si el panel de la demo confirma o cancela la reserva, se ve acá sin recargar.
   addEventListener('storage', e => {
     if (e.key !== RD.KEY) return;
+    renderSamples();
     if (current && !$('p-lookup').hidden) { const b = RD.find(current); if (b) { showMine(b); toast('Tu reserva se actualizó.'); } }
     if (!$('p-rooms').hidden) renderRooms();
   });
