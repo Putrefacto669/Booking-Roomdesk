@@ -191,6 +191,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (msg) input.setAttribute('aria-describedby', p.id); else input.removeAttribute('aria-describedby');
     return !msg;
   };
+  // El yeti elegido salta para saludar.
+  $('g-gender').addEventListener('change', e => {
+    $('g-gender').classList.remove('bad'); $('g-gender-err').textContent = '';
+    const card = e.target.closest('.gy')?.querySelector('.gy-pic');
+    if (card && !still.matches) { card.classList.remove('hop'); void card.offsetWidth; card.classList.add('hop'); }
+  });
   // El error de un campo se borra apenas lo corrigen.
   $('guest-form').addEventListener('input', e => { if (e.target.getAttribute('aria-invalid') === 'true') fieldErr(e.target, ''); });
   $('guest-form').addEventListener('submit', e => {
@@ -203,8 +209,12 @@ document.addEventListener('DOMContentLoaded', () => {
       fieldErr($('g-phone'), phone.startsWith('+') ? 'Escribí solo el número: el código ya lo pone el país.' : (!/^[\d\s()-]+$/.test(phone) || digits < 6 || digits > 12) ? 'Escribí un teléfono de 6 a 12 dígitos.' : ''),
       fieldErr($('g-doc'), doc && !/^[A-Za-z0-9][A-Za-z0-9 -]{3,19}$/.test(doc) ? 'Usá de 4 a 20 letras o números.' : ''),
     ];
+    const gender = document.querySelector('input[name="g-gender"]:checked');
+    $('g-gender-err').textContent = gender ? '' : 'Elegí una opción (podés elegir "Prefiero no decirlo").';
+    $('g-gender').classList.toggle('bad', !gender);
     if (checks.includes(false)) { document.querySelector('#guest-form [aria-invalid="true"]').focus(); return; }
-    state.guest = { name: v('g-name'), email: v('g-email').toLowerCase(), country: $('g-country').value, phone, docType: $('g-doctype').value, doc, eta: $('g-eta').value, notes: v('g-notes') };
+    if (!gender) { document.querySelector('input[name="g-gender"]').focus(); return; }
+    state.guest = { name: v('g-name'), gender: gender.value, email: v('g-email').toLowerCase(), country: $('g-country').value, phone, docType: $('g-doctype').value, doc, eta: $('g-eta').value, notes: v('g-notes') };
     go('pay');
   });
 

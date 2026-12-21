@@ -273,3 +273,26 @@ main { flex: 1; }
   #samples li { grid-template-columns: minmax(0, 1fr) auto; }
   .sm-who { grid-column: 1 / -1; }
 }
+
+/* Género: elegí tu yeti */
+.g-gender { border: 0; padding: 0; margin: 0; display: grid; gap: 10px; }
+.g-gender legend { padding: 0; margin-bottom: 8px; font-size: .84rem; font-weight: 600; }
+.gy-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.gy { position: relative; cursor: pointer; display: block; }
+.gy input { position: absolute; opacity: 0; pointer-events: none; }
+.gy-card { display: grid; justify-items: center; gap: 6px; padding: 14px 12px 12px; border-radius: 20px; border: 2px solid var(--line); background: var(--cream); transition: border-color .2s, background-color .2s, transform .2s; }
+.gy-pic { display: block; width: min(150px, 80%); aspect-ratio: 3 / 4; border-radius: 16px; overflow: hidden; background: #F8F3E6; transform-origin: 50% 100%; }
+.gy-pic img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.gy-card b { font: 900 1.15rem/1 var(--display); color: var(--blue); }
+.gy:hover .gy-card { transform: translateY(-3px); }
+.gy:hover .gy-pic { animation: gy-wiggle .6s ease-in-out; }
+.gy input:checked + .gy-card { border-color: #2b6488; background: color-mix(in srgb, var(--brand) 20%, var(--paper)); box-shadow: 0 16px 30px -22px rgba(43, 100, 136, .7); }
+.gy input:checked + .gy-card::after { content: '✓'; position: absolute; top: 10px; right: 12px; width: 30px; height: 33px; display: grid; place-items: center; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: #2b6488; color: #F5EEDD; font-weight: 700; }
+.gy input:focus-visible + .gy-card { outline: 3px solid var(--blue); outline-offset: 3px; }
+.gy-pic.hop { animation: gy-hop .7s cubic-bezier(.3, 1.4, .5, 1); }
+@keyframes gy-hop { 0% { transform: none; } 35% { transform: translateY(-10%) scale(1.04, .97); } 60% { transform: translateY(0) scale(.97, 1.04); } 80% { transform: translateY(-3%); } 100% { transform: none; } }
+@keyframes gy-wiggle { 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
+.gy-skip { justify-self: start; display: inline-flex; align-items: center; gap: 8px; font-size: .9rem; color: var(--muted); cursor: pointer; }
+.gy-skip input { accent-color: #2b6488; width: 16px; height: 16px; }
+.g-gender.bad .gy-card { border-color: #c9584c; }
+[data-theme="dark"] .gy-pic { background: #F8F3E6; }

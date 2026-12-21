@@ -383,6 +383,7 @@
   ];
   const KEY_WEB = 'roomdesk_reservas_web';
   const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  const GENDER = { 'RD-EJ7K2M': 'Femenino', 'RD-EJ3C8W': 'Masculino', 'RD-PA5N3R': 'Femenino', 'RD-PA8V2K': 'Masculino', 'RD-LA6M4X': 'Femenino', 'RD-SE4T7B': 'Femenino' };
   const DIAL = { GT: '+502', CO: '+57', DE: '+49', GB: '+44', MX: '+52', IL: '+972', AR: '+54', FR: '+33' };
   // Agrega las que falten sin tocar las que ya están (si las cancelaron, siguen canceladas).
   function seedSamples() {
@@ -404,7 +405,7 @@
         code, hotel: h.id, hotelName: h.name, roomId, roomNumber: room.number, type: room.type, typeName: t.name,
         checkin: day(a), checkout: day(b), adults: t.perBed ? beds : Math.min(2, t.cap), children: 0, beds: t.perBed ? beds : 1,
         price: room.price, total: room.price * nights * (t.perBed ? beds : 1),
-        guest: { name, email, country, phone, docType, doc, eta: '', notes: '', dial: DIAL[country] || '' },
+        guest: { name, gender: GENDER[code] || 'Prefiero no decirlo', email, country, phone, docType, doc, eta: '', notes: '', dial: DIAL[country] || '' },
         payment: pay, paid: pay === 'card', status, channel: 'Directo Web', sample: true,
         createdAt: created.toISOString(), ...(status === 'cancelled' ? { cancelledBy: 'huésped' } : {}),
       });
