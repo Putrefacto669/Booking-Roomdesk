@@ -358,6 +358,8 @@ document.addEventListener('DOMContentLoaded', () => {
   renderSamples();
   // Si el panel de la demo confirma o cancela la reserva, se ve acá sin recargar.
   addEventListener('storage', e => {
+    // Si en el panel cambian una habitación (precio, mantenimiento…), se ve acá al instante.
+    if (e.key === RD.KEY_ROOMS) { RD.useHotel(RD.HOTEL.id); if (!$('p-rooms').hidden) renderRooms(); if (state.type) renderSummary(); return; }
     if (e.key !== RD.KEY) return;
     renderSamples();
     if (current && !$('p-lookup').hidden) { const b = RD.find(current); if (b) { showMine(b); toast('Tu reserva se actualizó.'); } }

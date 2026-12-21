@@ -6,13 +6,13 @@
 
   // Tipos de habitación que entiende el panel. Cada hotel puede renombrarlos y darles foto.
   const BASE_TYPES = {
-    Doble: { cap: 2, beds: 'Una cama matrimonial', perks: ['Baño privado', 'Agua caliente', 'Wifi'] },
-    Triple: { cap: 3, beds: 'Una matrimonial y una individual', perks: ['Baño privado', 'Agua caliente', 'Wifi'] },
-    'Cuádruple': { cap: 4, beds: 'Dos camas matrimoniales', perks: ['Baño privado', 'Agua caliente', 'Wifi'] },
-    'Quíntuple': { cap: 5, beds: 'Dos matrimoniales y una individual', perks: ['Baño privado', 'Agua caliente', 'Wifi'] },
-    Suite: { cap: 3, beds: 'Una cama king y un sofá cama', perks: ['Baño privado', 'Vista', 'Wifi'] },
-    Semi: { cap: 2, beds: 'Una cama matrimonial', perks: ['Baño compartido', 'Casillero', 'Wifi'] },
-    Dorm: { cap: 6, perBed: true, bedsPerRoom: 6, beds: 'Literas con cortina y lámpara', perks: ['Precio por cama', 'Casillero', 'Baño compartido'] },
+    Doble: { name: 'Habitación Doble', cap: 2, beds: 'Una cama matrimonial', size: '18 m²', perks: ['Baño privado', 'Agua caliente', 'Wifi'], blurb: 'Cómoda para dos personas.', photo: 'doble' },
+    Triple: { name: 'Habitación Triple', cap: 3, beds: 'Una matrimonial y una individual', size: '24 m²', perks: ['Baño privado', 'Agua caliente', 'Wifi'], blurb: 'Espacio para tres personas.', photo: 'triple' },
+    'Cuádruple': { name: 'Habitación Cuádruple', cap: 4, beds: 'Dos camas matrimoniales', size: '30 m²', perks: ['Baño privado', 'Agua caliente', 'Wifi'], blurb: 'Para familias o grupos de cuatro.', photo: 'familiar' },
+    'Quíntuple': { name: 'Habitación Quíntuple', cap: 5, beds: 'Dos matrimoniales y una individual', size: '34 m²', perks: ['Baño privado', 'Agua caliente', 'Wifi'], blurb: 'Para grupos de hasta cinco.', photo: 'familiar2' },
+    Suite: { name: 'Suite', cap: 3, beds: 'Una cama king y un sofá cama', size: '40 m²', perks: ['Baño privado', 'Vista', 'Wifi'], blurb: 'La habitación más amplia del hotel.', photo: 'suite' },
+    Semi: { name: 'Semiprivada', cap: 2, beds: 'Una cama matrimonial', size: '14 m²', perks: ['Baño compartido', 'Casillero', 'Wifi'], blurb: 'Privacidad para dormir y baño compartido.', photo: 'semi' },
+    Dorm: { name: 'Dormitorio compartido', cap: 6, perBed: true, bedsPerRoom: 6, beds: 'Literas con cortina y lámpara', size: '6 camas', perks: ['Precio por cama', 'Casillero', 'Baño compartido'], blurb: 'Camas en habitación compartida; el precio es por persona.', photo: 'dorm' },
   };
 
   const HOTELS = [
@@ -415,5 +415,24 @@
     return added;
   }
 
-  window.RD_HOTELS = { HOTELS, PHOTOS, BASE_TYPES, pick, typeOf, photo, seedSamples, SAMPLE_CODES: SAMPLES.map(x => x[0]), KEY_HOTEL: 'roomdesk_hotel' };
+  // ---------- Habitaciones editadas en el panel ----------
+  // Lo que se cambia en la demo (precio, estado, limpieza, habitaciones nuevas o borradas)
+  // queda guardado por hotel, y el motor de reservas usa esa misma lista.
+  const KEY_ROOMS = 'roomdesk_habitaciones';
+  const readRooms = () => { try { const v = JSON.parse(localStorage.getItem(KEY_ROOMS)); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } };
+  const TYPE_NAMES = Object.keys(BASE_TYPES);
+  function roomsOf(h) {
+    const list = readRooms()[h.id];
+    const ok = Array.isArray(list) && list.length && list.every(r => r && r.id && r.number && TYPE_NAMES.includes(r.type) && r.price > 0);
+    return ok ? list.map(r => ({ ...r })) : h.rooms.map(r => ({ ...r }));
+  }
+  function saveRooms(hotelId, rooms) {
+    const all = readRooms();
+    const next = rooms.map(({ id, number, type, price, status, clean }) => ({ id, number, type, price, status, clean }));
+    if (JSON.stringify(all[hotelId]) === JSON.stringify(next)) return false;
+    all[hotelId] = next;
+    try { localStorage.setItem(KEY_ROOMS, JSON.stringify(all)); return true; } catch (e) { return false; }
+  }
+
+  window.RD_HOTELS = { HOTELS, PHOTOS, BASE_TYPES, pick, typeOf, photo, seedSamples, roomsOf, saveRooms, KEY_ROOMS, SAMPLE_CODES: SAMPLES.map(x => x[0]), KEY_HOTEL: 'roomdesk_hotel' };
 })();

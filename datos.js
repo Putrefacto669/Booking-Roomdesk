@@ -25,9 +25,9 @@
   function useHotel(id) {
     const h = H.pick(id);
     HOTEL = { ...h, freeCancelHours: 48 };
-    ROOMS = h.rooms;
+    ROOMS = H.roomsOf(h); // las mismas habitaciones que muestra el panel de la demo
     TYPES = {};
-    [...new Set(h.rooms.map(r => r.type))].forEach(t => { TYPES[t] = H.typeOf(h, t); });
+    [...new Set(ROOMS.map(r => r.type))].forEach(t => { TYPES[t] = H.typeOf(h, t); });
     // Ocupación de la demo para ese hotel (mismas fechas relativas a hoy). En dormitorios, 1 cama por reserva.
     BASE = h.reservations.map(([, , roomId, , a, b, , status]) => ({ roomId, checkin: iso(a), checkout: iso(b), status, beds: 1 }));
     try { localStorage.setItem(H.KEY_HOTEL, h.id); } catch (e) { }
@@ -76,8 +76,10 @@
   function search(checkin, checkout, adults, children) {
     const guests = adults + children, n = daysBetween(checkin, checkout);
     return ORDER.filter(type => TYPES[type]).map(type => {
-      const t = TYPES[type], rooms = ROOMS.filter(r => r.type === type), price = rooms[0].price;
-      const free = rooms.filter(r => roomFree(r, checkin, checkout, guests));
+      const t = TYPES[type], rooms = ROOMS.filter(r => r.type === type);
+      // Si en el panel le cambiaron el precio a una, se ofrece primero la más barata que esté libre.
+      const free = rooms.filter(r => roomFree(r, checkin, checkout, guests)).sort((a, b) => a.price - b.price);
+      const price = (free[0] || [...rooms].sort((a, b) => a.price - b.price)[0]).price;
       const units = t.perBed ? guests : 1;
       let reason = '';
       if (!t.perBed && guests > t.cap) reason = `Es para ${t.cap} ${t.cap === 1 ? 'persona' : 'personas'} como máximo.`;
@@ -97,5 +99,5 @@
 
   H.seedSamples(); // reservas web de ejemplo para probar "Mi reserva"
   useHotel(new URLSearchParams(location.search).get('hotel') || savedHotel());
-  window.RD = { get HOTEL() { return HOTEL; }, get ROOMS() { return ROOMS; }, get TYPES() { return TYPES; }, HOTELS: H.HOTELS, SAMPLE_CODES: H.SAMPLE_CODES, useHotel, photo: H.photo, KEY, iso, addDays, daysBetween, fmtDate, fmtLong, money, usd, RATE, load, save, find, update, newCode, search, roomFree, validDates, canCancelFree };
+  window.RD = { get HOTEL() { return HOTEL; }, get ROOMS() { return ROOMS; }, get TYPES() { return TYPES; }, HOTELS: H.HOTELS, SAMPLE_CODES: H.SAMPLE_CODES, KEY_ROOMS: H.KEY_ROOMS, useHotel, photo: H.photo, KEY, iso, addDays, daysBetween, fmtDate, fmtLong, money, usd, RATE, load, save, find, update, newCode, search, roomFree, validDates, canCancelFree };
 })();
