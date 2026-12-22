@@ -14,6 +14,10 @@ Motor de reservas de RoomDesk para **cuatro hoteles de ejemplo** (ficticios, en 
 - El pago es una simulación: no se cobra nada y no se piden datos de tarjeta.
 - Cancelación gratis hasta 48 horas antes de la llegada.
 
+## Tarifas por temporada
+
+Cada hotel tiene reglas que se repiten cada año (fechas, porcentaje, tipos de habitación y si aplica todas las noches o solo viernes y sábado). Vienen de ejemplo en `hoteles.js`, se editan en el panel de la demo (Habitaciones) y se guardan en `localStorage` (`roomdesk_tarifas`). El motor cobra cada noche con su temporada y lo muestra en el resumen.
+
 ## Idiomas
 
 Español e inglés con el botón ES | EN. El idioma se comparte con la landing y la demo (`localStorage`, clave `roomdesk_lang`). Los textos se escriben en español y `i18n.js` los traduce con los diccionarios `i18n-booking.js` e `i18n-hoteles.js`; el widget usa su propio idioma con `data-lang="en"` o el de la página.

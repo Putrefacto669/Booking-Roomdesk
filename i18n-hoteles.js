@@ -50,6 +50,9 @@
     'Para tres, con balcón a la calle de colores de Flores.': 'For three, with a balcony over Flores’ colorful street.',
     'Un bungalow para la familia entera, con hamacas en el porche.': 'A bungalow for the whole family, with hammocks on the porch.',
     'Para los que salen a Tikal de madrugada: camas cómodas y aire acondicionado.': 'For early risers heading to Tikal: comfy beds and air conditioning.',
+    // Temporadas (tarifas)
+    'Semana Santa': 'Holy Week', 'Fin de año': 'Year-end', 'Temporada baja': 'Low season', 'Fin de semana': 'Weekend',
+    'Fin de semana en cabañas': 'Cabin weekend', 'Vacaciones de verano': 'Summer holidays', 'Temporada de lluvias': 'Rainy season',
     // Países (lista de códigos de teléfono)
     'El Salvador': 'El Salvador', 'Honduras': 'Honduras', 'Nicaragua': 'Nicaragua', 'Costa Rica': 'Costa Rica', 'Panamá': 'Panama', 'Belice': 'Belize', 'México': 'Mexico',
     'Estados Unidos': 'United States', 'Canadá': 'Canada', 'Cuba': 'Cuba', 'República Dominicana': 'Dominican Republic', 'Puerto Rico': 'Puerto Rico', 'Colombia': 'Colombia',
@@ -60,5 +63,7 @@
   }, [
     // "México (+52)" en la lista de países
     [/^(.+) \((\+\d+)\)$/, (m, c, d) => `${RD_I18N.tr(c)} (${d})`],
+    // "Fin de año +25%": nombre de la temporada y su ajuste
+    [/^(.+) ([+-]\d+%)$/, (m, n, p) => `${RD_I18N.tr(n)} ${p}`],
   ]);
 })();

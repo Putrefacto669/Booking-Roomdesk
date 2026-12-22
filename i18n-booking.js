@@ -79,6 +79,7 @@
     [/^(US\$[\d.,]+) \((Q[\d.]+) por dólar\)$/, '$1 ($2 per US dollar)'],
     [/^Es para (\d+) personas? como máximo\.$/, (m, k) => `Fits ${k} ${n(k, 'person', 'people')} at most.`],
     [/^Te esperamos el (.+)\. Guardá tu código para consultar o cancelar\.$/, (m, d) => `We’ll see you on ${RD_I18N.tr(d)}. Keep your code to check or cancel.`],
+    [/^promedio · base (Q[\d,.]+)$/, 'average · base $1'],
     [/^Foto de referencia: (.+)$/, (m, x) => `Reference photo: ${RD_I18N.tr(x)}`],
     [/^Completar con la cuenta de (.+)$/, 'Fill in the account for $1'],
   ], [

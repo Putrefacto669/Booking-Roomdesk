@@ -434,5 +434,65 @@
     try { localStorage.setItem(KEY_ROOMS, JSON.stringify(all)); return true; } catch (e) { return false; }
   }
 
-  window.RD_HOTELS = { HOTELS, PHOTOS, BASE_TYPES, pick, typeOf, photo, seedSamples, roomsOf, saveRooms, KEY_ROOMS, SAMPLE_CODES: SAMPLES.map(x => x[0]), KEY_HOTEL: 'roomdesk_hotel' };
+  // ---------- Tarifas por temporada ----------
+  // Reglas que se repiten cada año (mes-día a mes-día; pueden cruzar el año nuevo).
+  // pct sube o baja el precio base de la habitación; days 'weekend' = noches de viernes y sábado.
+  // Si coinciden varias reglas en una noche, sus porcentajes se suman.
+  const KEY_RATES = 'roomdesk_tarifas';
+  const ALL_TYPES = Object.keys(BASE_TYPES);
+  const DEFAULT_RULES = {
+    'hotel-ejemplo': [
+      { id: 'semana-santa', name: 'Semana Santa', from: '03-28', to: '04-06', pct: 30, days: 'all', types: [], active: true },
+      { id: 'fin-de-ano', name: 'Fin de año', from: '12-15', to: '01-06', pct: 25, days: 'all', types: [], active: true },
+      { id: 'temporada-baja', name: 'Temporada baja', from: '05-01', to: '06-30', pct: -15, days: 'all', types: [], active: true },
+      { id: 'fin-de-semana', name: 'Fin de semana', from: '01-01', to: '12-31', pct: 10, days: 'weekend', types: [], active: true },
+    ],
+    'posada-ejemplo': [
+      { id: 'semana-santa', name: 'Semana Santa', from: '03-25', to: '04-08', pct: 45, days: 'all', types: [], active: true },
+      { id: 'fin-de-ano', name: 'Fin de año', from: '12-18', to: '01-04', pct: 20, days: 'all', types: [], active: true },
+      { id: 'fin-de-semana', name: 'Fin de semana', from: '01-01', to: '12-31', pct: 15, days: 'weekend', types: [], active: true },
+    ],
+    'casa-lago-ejemplo': [
+      { id: 'fin-de-ano', name: 'Fin de año', from: '12-20', to: '01-05', pct: 25, days: 'all', types: [], active: true },
+      { id: 'temporada-baja', name: 'Temporada baja', from: '09-01', to: '10-31', pct: -20, days: 'all', types: [], active: true },
+      { id: 'fin-de-semana-cabanas', name: 'Fin de semana en cabañas', from: '01-01', to: '12-31', pct: 15, days: 'weekend', types: ['Suite'], active: true },
+    ],
+    'lodge-selva-ejemplo': [
+      { id: 'verano', name: 'Vacaciones de verano', from: '07-01', to: '08-31', pct: 20, days: 'all', types: [], active: true },
+      { id: 'fin-de-ano', name: 'Fin de año', from: '12-20', to: '01-03', pct: 20, days: 'all', types: [], active: true },
+      { id: 'temporada-lluvias', name: 'Temporada de lluvias', from: '09-15', to: '11-15', pct: -15, days: 'all', types: [], active: true },
+    ],
+  };
+  const readRates = () => { try { const v = JSON.parse(localStorage.getItem(KEY_RATES)); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } };
+  const validRule = r => r && r.id && r.name && /^\d{2}-\d{2}$/.test(r.from) && /^\d{2}-\d{2}$/.test(r.to) && Number.isFinite(r.pct) && r.pct > -100 && r.pct <= 300;
+  function rulesOf(h) {
+    const list = readRates()[h.id];
+    return Array.isArray(list) && list.every(validRule) ? list.map(r => ({ ...r, types: [...(r.types || [])] })) : (DEFAULT_RULES[h.id] || []).map(r => ({ ...r, types: [...r.types] }));
+  }
+  function saveRules(hotelId, rules) {
+    const all = readRates();
+    all[hotelId] = rules.filter(validRule);
+    try { localStorage.setItem(KEY_RATES, JSON.stringify(all)); return true; } catch (e) { return false; }
+  }
+  // ¿La noche (AAAA-MM-DD) cae dentro de la regla?
+  const inSeason = (iso, from, to) => { const md = iso.slice(5); return from <= to ? from <= md && md <= to : md >= from || md <= to; };
+  const isWeekendNight = iso => { const d = new Date(`${iso}T12:00:00`).getDay(); return d === 5 || d === 6; };
+  function nightRate(h, room, iso, rules = rulesOf(h)) {
+    const hit = rules.filter(r => r.active !== false && inSeason(iso, r.from, r.to) && (r.days !== 'weekend' || isWeekendNight(iso)) && (!r.types || !r.types.length || r.types.includes(room.type)));
+    const pct = hit.reduce((n, r) => n + r.pct, 0);
+    return { date: iso, base: room.price, pct, price: Math.max(1, Math.round(room.price * (1 + pct / 100) * 100) / 100), rules: hit.map(r => `${r.name} ${r.pct > 0 ? '+' : ''}${r.pct}%`) };
+  }
+  // Cotización de una estadía: precio de cada noche, total y promedio por noche.
+  function stayQuote(h, room, checkin, checkout, units = 1) {
+    const rules = rulesOf(h), list = [];
+    const step = s => { const d = new Date(`${s}T12:00:00`); d.setDate(d.getDate() + 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+    for (let d = checkin; d < checkout; d = step(d)) list.push(nightRate(h, room, d, rules));
+    const total = Math.round(list.reduce((n, x) => n + x.price, 0) * units * 100) / 100;
+    return { nights: list, total, avg: list.length ? Math.round(total / list.length / units * 100) / 100 : room.price, adjusted: list.some(x => x.pct !== 0) };
+  }
+  // Agrupa las noches con el mismo precio y las mismas reglas: "2 noches · Fin de año +25%".
+  const groupNights = q => q.nights.reduce((g, n) => { const k = `${n.price}|${n.rules.join(', ')}`; const last = g[g.length - 1]; if (last && last.k === k) last.count++; else g.push({ k, count: 1, price: n.price, rules: n.rules }); return g; }, []);
+
+  window.RD_HOTELS = { HOTELS, PHOTOS, BASE_TYPES, pick, typeOf, photo, seedSamples, roomsOf, saveRooms, KEY_ROOMS,
+    rulesOf, saveRules, nightRate, stayQuote, groupNights, KEY_RATES, ALL_TYPES, SAMPLE_CODES: SAMPLES.map(x => x[0]), KEY_HOTEL: 'roomdesk_hotel' };
 })();

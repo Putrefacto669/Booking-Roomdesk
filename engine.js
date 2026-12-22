@@ -145,7 +145,8 @@ document.addEventListener('DOMContentLoaded', () => {
           <ul class="r-perks">${r.perks.map(p => `<li>${esc(p)}</li>`).join('')}</ul>
         </div>
         <div class="r-buy">
-          ${r.left ? `<p class="r-price"><b>${RD.money(r.price)}</b> ${r.perBed ? 'por cama, por noche' : 'por noche'}</p>
+          ${r.left ? `<p class="r-price"><b>${RD.money(r.price)}</b> ${r.perBed ? 'por cama, por noche' : 'por noche'}${r.adjusted ? `<small class="r-avg">promedio · base ${RD.money(r.base)}</small>` : ''}</p>
+          ${r.adjusted ? `<p class="r-season">${[...new Set(r.quote.nights.flatMap(x => x.rules))].map(x => `<span>${esc(x)}</span>`).join('')}</p>` : ''}
           <p class="r-total">${r.perBed && people > 1 ? `${people} camas · ` : ''}${n} ${n === 1 ? 'noche' : 'noches'}: <strong>${RD.money(r.total)}</strong><small>${RD.usd(r.total)}</small></p>
           ${r.perBed ? '' : r.left <= 2 ? `<p class="r-left">${r.left === 1 ? 'Queda 1 habitación' : `Quedan ${r.left} habitaciones`}</p>` : ''}
           <button class="btn" type="button" data-pick="${esc(r.type)}">Elegir</button>`
@@ -176,7 +177,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <div><dt>Salida</dt><dd>${RD.fmtDate(state.checkout)}<small>hasta las ${RD.HOTEL.checkout}</small></dd></div>
         <div><dt>Huéspedes</dt><dd>${state.ad} ${state.ad === 1 ? 'adulto' : 'adultos'}</dd></div>
       </dl>
-      <p class="s-line"><span>${RD.money(r.price)} × ${r.perBed ? `${people} ${people === 1 ? 'cama' : 'camas'} × ` : ''}${r.nights} ${r.nights === 1 ? 'noche' : 'noches'}</span><span>${RD.money(r.total)}</span></p>
+      ${r.groups.map(g => `<p class="s-line"><span>${RD.money(g.price)} × ${r.perBed ? `${people} ${people === 1 ? 'cama' : 'camas'} × ` : ''}${g.count} ${g.count === 1 ? 'noche' : 'noches'}${g.rules.length ? `<small>${esc(g.rules.join(' · '))}</small>` : ''}</span><span>${RD.money(g.price * g.count * r.units)}</span></p>`).join('')}
       <p class="s-total"><span>Total</span><span>${RD.money(r.total)}<small>${RD.usd(r.total)} (Q${RD.RATE} por dólar)</small></span></p>
       <p class="s-note">Cancelación gratis hasta 48 horas antes de llegar.</p>`;
   }
@@ -359,7 +360,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Si el panel de la demo confirma o cancela la reserva, se ve acá sin recargar.
   addEventListener('storage', e => {
     // Si en el panel cambian una habitación (precio, mantenimiento…), se ve acá al instante.
-    if (e.key === RD.KEY_ROOMS) { RD.useHotel(RD.HOTEL.id); if (!$('p-rooms').hidden) renderRooms(); if (state.type) renderSummary(); return; }
+    if (e.key === RD.KEY_ROOMS || e.key === RD.KEY_RATES) { RD.useHotel(RD.HOTEL.id); if (!$('p-rooms').hidden) renderRooms(); if (state.type) renderSummary(); return; }
     if (e.key !== RD.KEY) return;
     renderSamples();
     if (current && !$('p-lookup').hidden) { const b = RD.find(current); if (b) { showMine(b); toast('Tu reserva se actualizó.'); } }

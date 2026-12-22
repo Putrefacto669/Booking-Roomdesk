@@ -77,14 +77,17 @@
     const guests = adults + children, n = daysBetween(checkin, checkout);
     return ORDER.filter(type => TYPES[type]).map(type => {
       const t = TYPES[type], rooms = ROOMS.filter(r => r.type === type);
-      // Si en el panel le cambiaron el precio a una, se ofrece primero la más barata que esté libre.
-      const free = rooms.filter(r => roomFree(r, checkin, checkout, guests)).sort((a, b) => a.price - b.price);
-      const price = (free[0] || [...rooms].sort((a, b) => a.price - b.price)[0]).price;
       const units = t.perBed ? guests : 1;
+      // Precio con las tarifas por temporada del hotel (las mismas que edita el panel).
+      // Se ofrece primero la habitación libre que sale más barata.
+      const quoted = rooms.map(r => ({ room: r, q: H.stayQuote(HOTEL, r, checkin, checkout, units) }));
+      const freeQ = quoted.filter(x => roomFree(x.room, checkin, checkout, guests)).sort((a, b) => a.q.total - b.q.total);
+      const best = freeQ[0] || [...quoted].sort((a, b) => a.q.total - b.q.total)[0];
       let reason = '';
       if (!t.perBed && guests > t.cap) reason = `Es para ${t.cap} ${t.cap === 1 ? 'persona' : 'personas'} como máximo.`;
-      else if (!free.length) reason = 'No queda disponibilidad en esas fechas.';
-      return { type, ...t, price, nights: n, units, total: price * units * n, free: reason ? [] : free, left: reason ? 0 : free.length, reason };
+      else if (!freeQ.length) reason = 'No queda disponibilidad en esas fechas.';
+      return { type, ...t, base: best.room.price, price: best.q.avg, quote: best.q, groups: H.groupNights(best.q), adjusted: best.q.adjusted, nights: n, units, total: best.q.total,
+        free: reason ? [] : freeQ.map(x => x.room), left: reason ? 0 : freeQ.length, reason };
     });
   }
   function validDates(checkin, checkout) {
@@ -99,5 +102,5 @@
 
   H.seedSamples(); // reservas web de ejemplo para probar "Mi reserva"
   useHotel(new URLSearchParams(location.search).get('hotel') || savedHotel());
-  window.RD = { get HOTEL() { return HOTEL; }, get ROOMS() { return ROOMS; }, get TYPES() { return TYPES; }, HOTELS: H.HOTELS, SAMPLE_CODES: H.SAMPLE_CODES, KEY_ROOMS: H.KEY_ROOMS, useHotel, photo: H.photo, KEY, iso, addDays, daysBetween, fmtDate, fmtLong, money, usd, RATE, load, save, find, update, newCode, search, roomFree, validDates, canCancelFree };
+  window.RD = { get HOTEL() { return HOTEL; }, get ROOMS() { return ROOMS; }, get TYPES() { return TYPES; }, HOTELS: H.HOTELS, SAMPLE_CODES: H.SAMPLE_CODES, KEY_ROOMS: H.KEY_ROOMS, KEY_RATES: H.KEY_RATES, useHotel, photo: H.photo, KEY, iso, addDays, daysBetween, fmtDate, fmtLong, money, usd, RATE, load, save, find, update, newCode, search, roomFree, validDates, canCancelFree };
 })();

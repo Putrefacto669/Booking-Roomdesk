@@ -296,3 +296,10 @@ main { flex: 1; }
 .gy-skip input { accent-color: #2b6488; width: 16px; height: 16px; }
 .g-gender.bad .gy-card { border-color: #c9584c; }
 [data-theme="dark"] .gy-pic { background: #F8F3E6; }
+
+/* Tarifas por temporada */
+.r-avg { display: block; font-size: .72rem; color: var(--muted); }
+.r-season { display: flex; flex-wrap: wrap; gap: 4px; }
+.r-season span { padding: 3px 8px; border-radius: 99px; background: var(--stay-wait); color: var(--ink); font-size: .72rem; font-weight: 700; }
+.s-line small { display: block; color: #aab6bf; font-size: .76rem; }
+.s-line + .s-line { margin-top: 8px; padding-top: 0; border-top: 0; }
