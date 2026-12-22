@@ -15,6 +15,7 @@
     .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 16px; }
     .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
     .brand img { height: 42px; width: auto; }
+    .top-r { display: flex; align-items: center; gap: 8px; }
     .intro { padding-block: clamp(28px, 4vw, 56px) 24px; max-width: 760px; }
     .intro h1 { font-size: clamp(2.4rem, 5vw, 4rem); line-height: 1.04; color: var(--ink); }
     .intro h1 span { color: var(--brand); }
@@ -49,7 +50,8 @@
 <body>
   <header class="top wrap">
     <a class="brand" href="./"><img src="img/roomdesk-emblema.webp" alt="" width="200" height="225"><span class="logo-word">RoomDesk</span></a>
-    <a class="btn btn-small" href="./">Abrir el motor de reservas</a>
+    <span class="top-r"><button type="button" data-lang-toggle></button>
+    <a class="btn btn-small" href="./">Abrir el motor de reservas</a></span>
   </header>
 
   <main class="wrap">
@@ -92,7 +94,9 @@
     <a href="./">Ir a reservar</a>
   </footer>
 
-  <script src="widget.js?v=2" defer></script>
+  <script src="i18n.js?v=3" defer></script>
+  <script src="i18n-booking.js?v=2" defer></script>
+  <script src="widget.js?v=3" defer></script>
   <script>
     document.getElementById('copy').addEventListener('click', async e => {
       try { await navigator.clipboard.writeText(document.getElementById('snippet').textContent); e.target.textContent = 'Copiado'; }

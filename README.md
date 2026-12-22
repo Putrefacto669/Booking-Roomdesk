@@ -14,6 +14,10 @@ Motor de reservas de RoomDesk para **cuatro hoteles de ejemplo** (ficticios, en 
 - El pago es una simulación: no se cobra nada y no se piden datos de tarjeta.
 - Cancelación gratis hasta 48 horas antes de la llegada.
 
+## Idiomas
+
+Español e inglés con el botón ES | EN. El idioma se comparte con la landing y la demo (`localStorage`, clave `roomdesk_lang`). Los textos se escriben en español y `i18n.js` los traduce con los diccionarios `i18n-booking.js` e `i18n-hoteles.js`; el widget usa su propio idioma con `data-lang="en"` o el de la página.
+
 ## Fotos
 
 Las fotos son de [Wikimedia Commons](https://commons.wikimedia.org/) y se cargan desde ahí. Son fotos de referencia: los hoteles no existen. Cada foto tiene su autor y licencia en `hoteles.js` y en **Créditos de las fotos**, al pie del motor.
