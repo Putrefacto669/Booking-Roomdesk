@@ -24,16 +24,17 @@ document.addEventListener('DOMContentLoaded', () => {
   const state = { checkin: '', checkout: '', ad: 2, ni: 0, type: null, guest: null, last: null };
 
   // ---------- Hotel de ejemplo ----------
-  const img = (key, w, cls = '', alt = '') => { const p = RD.photo(key, w); return p ? `<img class="${cls}" src="${esc(p.src)}" alt="${esc(alt)}" loading="lazy" decoding="async">` : ''; };
+  // La foto grande de arriba se pide primero (se ve al abrir); el resto, cuando aparece en pantalla.
+  const img = (key, w, cls = '', alt = '', eager = false) => { const p = RD.photo(key, w); return p ? `<img class="${cls}" src="${esc(p.src)}" alt="${esc(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">` : ''; };
   function paintHotel() {
     const h = RD.HOTEL;
     document.querySelectorAll('.hotel-name').forEach(n => { n.textContent = h.name; });
     $('hotel-kicker').textContent = `${h.place} · ${h.tagline.charAt(0).toLowerCase()}${h.tagline.slice(1)}`;
     document.title = `Reservar · ${h.name} · RoomDesk`;
-    $('hotel-photos').innerHTML = h.gallery.map((k, i) => img(k, i ? 500 : 960, i ? 'ph-s' : 'ph-big')).join('');
+    $('hotel-photos').innerHTML = h.gallery.map((k, i) => img(k, i ? 500 : 960, i ? 'ph-s' : 'ph-big', '', !i)).join('');
     $('hotel-pick').innerHTML = RD.HOTELS.map(x => `
       <button type="button" class="hp" data-hotel="${x.id}" aria-pressed="${x.id === h.id}">
-        ${img(x.hero, 330, 'hp-img')}<span class="hp-t"><b>${esc(x.name)}</b><small>${esc(x.short)}</small></span>
+        ${img(x.hero, 250, 'hp-img')}<span class="hp-t"><b>${esc(x.name)}</b><small>${esc(x.short)}</small></span>
       </button>`).join('');
     // Créditos: cada foto con su autor y licencia, como piden las licencias de Commons.
     const used = new Set(RD.HOTELS.flatMap(x => [x.hero, ...x.gallery, ...Object.values(x.types).map(t => t.photo)]));

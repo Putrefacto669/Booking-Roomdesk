@@ -63,6 +63,8 @@
   }, [
     // "México (+52)" en la lista de países
     [/^(.+) \((\+\d+)\)$/, (m, c, d) => `${RD_I18N.tr(c)} (${d})`],
+    // Varias temporadas en una noche: "Fin de año +25%, Fin de semana +10%".
+    [/^(.+ [+-]\d+%)(, .+ [+-]\d+%)+$/, m => m.split(', ').map(x => RD_I18N.tr(x)).join(', ')],
     // "Fin de año +25%": nombre de la temporada y su ajuste
     [/^(.+) ([+-]\d+%)$/, (m, n, p) => `${RD_I18N.tr(n)} ${p}`],
   ]);
