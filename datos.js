@@ -63,6 +63,7 @@
   // Camas o habitación libres para todas las noches del rango.
   function roomFree(room, checkin, checkout, guests, exceptCode) {
     if (room.status === 'Mantenimiento') return false;
+    if (H.blockOn(room, checkin, checkout)) return false; // bloqueada desde el panel (mantenimiento, uso propio…)
     const t = TYPES[room.type];
     const busy = stays(exceptCode).filter(s => s.roomId === room.id && s.status !== 'cancelled' && overlaps(s, { checkin, checkout }));
     if (!t.perBed) return busy.length === 0;

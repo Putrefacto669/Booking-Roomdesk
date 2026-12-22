@@ -421,14 +421,30 @@
   const KEY_ROOMS = 'roomdesk_habitaciones';
   const readRooms = () => { try { const v = JSON.parse(localStorage.getItem(KEY_ROOMS)); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } };
   const TYPE_NAMES = Object.keys(BASE_TYPES);
+  // Limpieza (housekeeping): sucia → limpiando → limpia → inspeccionada. "clean" queda por compatibilidad.
+  const HK_STATES = ['sucia', 'limpiando', 'limpia', 'inspeccionada'];
+  const isClean = hk => hk === 'limpia' || hk === 'inspeccionada';
+  // Bloqueos de ejemplo: [habitación, desde (días desde hoy), hasta (día en que se libera), motivo, nota].
+  const SEED_BLOCKS = {
+    'hotel-ejemplo': [['r6', 3, 6, 'Mantenimiento', 'Pintura y cambio de cortinas']],
+  };
+  const dayFromToday = n => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  function tidy(h, r) {
+    const hk = HK_STATES.includes(r.hk) ? r.hk : (r.clean === false ? 'sucia' : 'inspeccionada');
+    let blocks = Array.isArray(r.blocks) ? r.blocks.filter(b => b && b.id && /^\d{4}-\d{2}-\d{2}$/.test(b.from) && /^\d{4}-\d{2}-\d{2}$/.test(b.to) && b.from < b.to) : null;
+    if (!blocks) blocks = (SEED_BLOCKS[h.id] || []).filter(x => x[0] === r.id).map(([, a, b, reason, note], i) => ({ id: `b-seed-${r.id}-${i}`, from: dayFromToday(a), to: dayFromToday(b), reason, note }));
+    return { ...r, hk, clean: isClean(hk), blocks: blocks.map(b => ({ ...b })) };
+  }
+  // ¿La habitación está bloqueada alguna noche entre checkin y checkout (sin contar la salida)?
+  const blockOn = (room, checkin, checkout) => (room.blocks || []).find(b => b.from < checkout && checkin < b.to) || null;
   function roomsOf(h) {
     const list = readRooms()[h.id];
     const ok = Array.isArray(list) && list.length && list.every(r => r && r.id && r.number && TYPE_NAMES.includes(r.type) && r.price > 0);
-    return ok ? list.map(r => ({ ...r })) : h.rooms.map(r => ({ ...r }));
+    return (ok ? list : h.rooms).map(r => tidy(h, r));
   }
   function saveRooms(hotelId, rooms) {
     const all = readRooms();
-    const next = rooms.map(({ id, number, type, price, status, clean }) => ({ id, number, type, price, status, clean }));
+    const next = rooms.map(({ id, number, type, price, status, clean, hk, hkAt, hkBy, blocks }) => ({ id, number, type, price, status, clean, hk, hkAt, hkBy, blocks: (blocks || []).map(({ id, from, to, reason, note }) => ({ id, from, to, reason, note })) }));
     if (JSON.stringify(all[hotelId]) === JSON.stringify(next)) return false;
     all[hotelId] = next;
     try { localStorage.setItem(KEY_ROOMS, JSON.stringify(all)); return true; } catch (e) { return false; }
@@ -493,6 +509,6 @@
   // Agrupa las noches con el mismo precio y las mismas reglas: "2 noches · Fin de año +25%".
   const groupNights = q => q.nights.reduce((g, n) => { const k = `${n.price}|${n.rules.join(', ')}`; const last = g[g.length - 1]; if (last && last.k === k) last.count++; else g.push({ k, count: 1, price: n.price, rules: n.rules }); return g; }, []);
 
-  window.RD_HOTELS = { HOTELS, PHOTOS, BASE_TYPES, pick, typeOf, photo, seedSamples, roomsOf, saveRooms, KEY_ROOMS,
+  window.RD_HOTELS = { HOTELS, PHOTOS, BASE_TYPES, pick, typeOf, photo, seedSamples, roomsOf, saveRooms, KEY_ROOMS, HK_STATES, isClean, blockOn,
     rulesOf, saveRules, nightRate, stayQuote, groupNights, KEY_RATES, ALL_TYPES, SAMPLE_CODES: SAMPLES.map(x => x[0]), KEY_HOTEL: 'roomdesk_hotel' };
 })();
